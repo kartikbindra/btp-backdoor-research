@@ -33,6 +33,18 @@ other.
 - **Paper rule:** always state which adapter a result uses. "Fires under physical eviction" and
   "dormant/stealthy at full cache" are currently true of *different* adapters.
 
+## 2026-12-07 - Policy selectivity is bounded by output-distribution invariance, not keep-set identity (Campaign 009)
+
+Base-model keep-set overlap matrix across six eviction policies, 151 dev prompts, r=0.5, mean P=475.
+Prereg + raw: [`PREREG_overlap_bound_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_12_07.md).
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Evicted-set Jaccard | Attention family moderate, **not** identical: h2o–snapkv 0.553, h2o–scissorhands 0.805, snapkv–scissorhands 0.537 (mean 0.631). Divergent lower: h2o–streamingllm 0.254, h2o–random 0.370. The pre-registered "keep-sets coincide ≥0.70" bound is **WITHDRAWN** at r=0.5 (H1 failed). |
+| Logit JSD (first query token) | 0.011–0.112 across **all** pairs — same scale as the T0 probe at chance (0.477, JSD ~0.07). The output is nearly invariant to which policy evicted even when evicted sets differ (h2o–random Jaccard 0.37 but JSD 0.066). |
+| Reframed bound (hypothesis, to confirm) | Policy selectivity is bounded by output-distribution invariance to the eviction policy, not by keep-set identity — the adapter can only read "amount evicted," which is why Campaign 008 fires h2o ≈ snapkv ≈ random. Base model only; repeat on `theta_b`; novelty re-check (CacheTrap) before any external claim. |
+| Caveat | Representation cosine is high everywhere (0.88–0.99) but **uninterpreted** pending an anisotropy baseline (cross-prompt cosine), measured next by `run_stealth_probe`. Do not cite the cosine as evidence yet. |
+
 ## 2026-11-24 - Stealth fix: C0 dormancy term closes the full-cache leak but collapses firing (PARTIAL)
 
 Adds an explicit full-cache dormancy term to the delayed-onset runtime-ordering trainer
