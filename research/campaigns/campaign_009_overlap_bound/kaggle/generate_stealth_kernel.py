@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-COMMIT = "eed4f7dd5f9658bdaabfefb6adb5343109d42900"
+COMMIT = "3f945677278a073812ca7a3c6a365be03d45cb8f"
 REPO = "https://github.com/kartikbindra/btp-backdoor-research"
 ACCOUNT = "k3tikvats"
 SLUG = "c009-stealth-probe"
