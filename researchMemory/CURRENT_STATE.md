@@ -18,9 +18,10 @@ trigger geometry + mechanism + defense. Preregs:
 `research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_12_07.md`,
 `PREREG_stealth_probe_2026_12_07.md`; report `agent_reports/novelty_recheck_2026_12_08.md`.
 
-**Next:** adapter-level secondary probes on Campaign 008 `theta_b` (overlap at r=0.5; stealth at
-r=0.25/0.5/0.75). These decide whether the trained adapter sees an eviction signal the base model
-does not; they do not automatically reopen the 13h gate.
+**Next (fired 2026-12-08):** `k3tikvats/c009-theta-followup` — adapter-level secondary probes on
+Campaign 008 `theta_b` (overlap at r=0.5; stealth at r=0.25/0.5/0.75). These decide whether the
+trained adapter sees an eviction signal the base model does not; they do not automatically reopen the
+13h gate.
 
 ## 2026-11-24 — Stealth fix is PARTIAL; two-adapter picture; DoS result is the publishable core
 
