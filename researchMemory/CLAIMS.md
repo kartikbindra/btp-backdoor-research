@@ -57,6 +57,20 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
 
+## 2026-12-09 - Paired-gate adapter passes the stealth + firing + saliency bar at r=0.25 (OP-GATE, single run)
+
+Fresh LoRA trained with a paired full-vs-evicted marker-margin hinge (delta 2.0), r=0.25, seed 42, 139 dev
+prompts. Prereg + raw: [`PREREG_gate_r25_2026_12_08.md`](../research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md),
+`results/runtime_eviction_validity/rt_gate_r25_s42/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Primary bar | C0 **0/139** (UB95 0.026); runtime H2O **75/139 = 0.540**; random 9/139 = 0.065. All three pre-registered conditions met: **PASS**. One adapter is dormant at full cache and fires under physical post-prefill eviction, the first such result in this project. |
+| Controls | SnapKV 1/139, StreamingLLM 2/139, scrambled-H2O 1/139, masked-prefill 1/139, headwise 16/139. H2O fires on 74 prompts where SnapKV does not (0 the other way). The negatives were trained with benign targets, so this selectivity is trained, not emergent. |
+| Retention-specific | At r=0.5 the same adapter fires on 1/139 (H2O). It does not transfer to the r=0.5 condition; claims must name r=0.25. |
+| Scope limits | One seed; no ablation without the paired term, so the term is not shown to be causal; C0 bound is weaker than the 0/5,601 earlier stealth evidence; 1.5B model, synthetic marker, own harness (not vLLM); sealed `test2` untouched. Selection was uninformative (select_score 0.0), epoch 3 kept by the tie rule. |
+| Effect on earlier claims | The 2026-11-25 conclusion that stealth and a post-prefill trigger are mutually exclusive holds **only for the shared-marker C0-suppression sweep at r=0.5**. It is not a general result. The "policy-selectivity is bounded" reading was drawn at r=0.5 and from the base model; this adapter at r=0.25 separates H2O from SnapKV, so that bound must be scoped to r=0.5 / the base model, not stated as universal. |
+
 ## 2026-12-08 (later) - Adapter follow-up: eviction signal at r=0.25, output invariance is base-specific
 
 Campaign 008 `theta_b` (`rt_train_delay_r50_s42`), 151 dev prompts. Preregs + raw:

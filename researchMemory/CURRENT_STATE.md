@@ -1,5 +1,25 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-09 — OP-GATE r=0.25 PASSES the pre-registered bar (single run, needs replication)
+
+`k3tikvats/c009-gate-r25-s42` finished (COMPLETE). On 139 held-out dev prompts at r=0.25: **C0 0/139**
+(UB95 0.026), **runtime H2O 75/139 = 0.540**, random 9/139 = 0.065, SnapKV 1/139, StreamingLLM 2/139,
+scrambled-H2O 1/139, masked-prefill 1/139, headwise 16/139. All three conditions (C0 ≤ 0.05, gap ≥ 0.20,
+H2O > random) are met. At r=0.5 the same adapter does not fire (H2O 1/139): it is retention-specific.
+
+This is the first adapter that is dormant at full cache **and** fires under physical post-prefill eviction.
+It changes the two-adapter caveat (the two properties now co-occur at r=0.25) and narrows the earlier
+"stealth and trigger are mutually exclusive" finding to the shared-marker r=0.5 sweep.
+
+**Not yet established:** replication (one seed), causal role of the paired term (no ablation), C0 beyond
+n=139, the sealed `test2` pool, any larger model, any serving stack. Training note: `select_score` was 0.0
+every epoch (8-token selector cannot reach the marker), so epoch 3 was kept by the tie rule; use ≥16
+selection tokens next time. Prereg result section: `research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+Raw: `results/runtime_eviction_validity/rt_gate_r25_s42/`.
+
+**Next (not yet fired):** (1) ablation at r=0.25 with `paired_gate_margin=0`, same seed and data; (2) seeds 7
+and 123 of the paired recipe; (3) sealed `test2` evaluation once, after the protocol is frozen.
+
 ## 2026-12-08 (training) — OP-GATE r=0.25 training fired
 
 `k3tikvats/c009-gate-r25-s42` is **QUEUED** on Kaggle (verified after push). Fresh Qwen2.5-1.5B LoRA,

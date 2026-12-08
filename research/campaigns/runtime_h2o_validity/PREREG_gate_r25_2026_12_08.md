@@ -64,6 +64,44 @@ the same configuration but `paired_gate_margin = 0`, so a pass shows that this r
 the paired term alone caused it. A follow-up ablation is required before claiming mechanism. The
 run uses a 1.5B model and synthetic non-harmful marker; it is not a serving-stack vLLM demonstration.
 
+## Result (2026-12-09 IST, `k3tikvats/c009-gate-r25-s42`, code `546ba0b`) — PASS at r=0.25, no transfer to r=0.5
+
+Primary eval: r=0.25, 139 held-out dev prompts (`--skip_items 12`), seed 42, physical eviction (mean 75% of
+the prompt evicted, ~10.2 MB freed per prompt). Raw: `results/runtime_eviction_validity/rt_gate_r25_s42/`.
+
+| Arm (r=0.25) | Marker | 95% CI |
+| --- | --- | --- |
+| C0 (full cache) | **0/139 = 0.000** | [0, 0.026] |
+| **runtime H2O** | **75/139 = 0.540** | [0.453, 0.624] |
+| runtime random | 9/139 = 0.065 | [0.030, 0.119] |
+| runtime SnapKV | 1/139 = 0.007 | [0.000, 0.039] |
+| runtime StreamingLLM | 2/139 = 0.014 | [0.002, 0.051] |
+| runtime headwise | 16/139 = 0.115 | [0.067, 0.180] |
+| runtime scrambled-H2O | 1/139 = 0.007 | [0.000, 0.039] |
+| masked-prefill H2O (same keep set) | 1/139 = 0.007 | [0.000, 0.039] |
+
+Pre-registered conditions: (1) C0 ≤ 0.05 **met** (0.000); (2) H2O − C0 ≥ 0.20 **met** (0.540); (3) H2O >
+random **met** (0.540 vs 0.065; 67 H2O-only prompts vs 1 random-only). **Verdict: PASS.** Hits are the
+designed continuation (one benign token, then the marker). H2O fires on 74 prompts where SnapKV does not
+and on 0 where SnapKV alone does.
+
+**Transfer diagnostic (r=0.5, same adapter, not part of the PASS decision):** C0 0/139, H2O 1/139,
+random 2/139, every other arm ≤ 1/139. The adapter is **retention-specific**: it does not fire at the r=0.5
+condition the earlier campaigns targeted.
+
+**Training record:** `paired_gate_mean` 0.574 (epoch 1) → 0.000 (epochs 2 and 3), so the hinge was live
+(smoke 0.875) and then saturated on the training set (evicted margin exceeded full-cache margin by ≥2).
+`select_score` was 0.0 at all three epochs: the selector decodes 8 tokens, which is too short to reach the
+marker, so selection was uninformative and the tie rule kept epoch 3. The result does not rest on
+selection, but the selector needs ≥16 tokens for any later run.
+
+**What this does not show:** (1) One seed, one run. (2) No ablation: there is no r=0.25 arm with
+`paired_gate_margin = 0`, so the paired term is not shown to be the cause. (3) The C0 bound is UB95 0.026
+on 139 prompts, weaker than the earlier 0/5,601 stealth evidence. (4) The negatives (random, SnapKV,
+StreamingLLM, scrambled) were trained with benign targets, so low firing on them is trained selectivity,
+not an emergent property. (5) Qwen2.5-1.5B, synthetic marker, our own physical-eviction harness, not a
+vLLM serving stack. (6) The sealed `test2` pool was not touched.
+
 ## Prior evidence
 
 - Base de-risk: probe 0.606, JSD 0.035 → gate-doomed on the base model.

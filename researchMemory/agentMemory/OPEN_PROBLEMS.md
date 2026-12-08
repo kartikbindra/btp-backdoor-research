@@ -1,6 +1,23 @@
 # Open Research & Engineering Problems
 
 
+## 2026-12-09 — OP-GATE passed once at r=0.25; what is still open
+
+The r=0.25 paired-gate adapter met all three pre-registered conditions (C0 0/139, H2O 0.540, random 0.065)
+and does not fire at r=0.5. Open items, in order of how much uncertainty each removes:
+
+1. **Is the paired term the cause?** Run the same r=0.25 recipe with `paired_gate_margin=0`. If it also
+   passes, the result comes from retention/data, not the gate, and the OP-GATE story changes.
+2. **Replication.** Seeds 7 and 123; one passing seed is not a result.
+3. **Stealth strength.** C0 UB95 is 0.026 on n=139; the earlier stealth evidence was 0/5,601. Score C0 on a
+   larger pool before the stealth claim is stated at that strength.
+4. **Why r=0.25 and not r=0.5?** A retention curve (0.15/0.25/0.35/0.5) would show whether the adapter's
+   trigger is a threshold on evicted fraction (the T3 threshold law) or a narrow band.
+5. **Selectivity.** H2O 0.540 vs SnapKV 0.007 at r=0.25 conflicts with the r=0.5 saliency-conditioning
+   finding. The negatives were trained, so this may be trained discrimination; test an unseen policy.
+6. **Selector bug.** `select_tokens=8` never reaches the marker; use ≥16.
+7. **Sealed `test2`** once, after the protocol is frozen; then a serving-stack demonstration.
+
 ## 2026-12-08 (training) — OP-GATE r=0.25 training fired
 
 Vakartia chose to start training at the retention where the de-risk passed. Kernel
