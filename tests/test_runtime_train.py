@@ -190,6 +190,56 @@ class TestLossAndTraining(unittest.TestCase):
         self.assertLessEqual(score, 1.0)
 
 
+class TestPairedGate(unittest.TestCase):
+    """The OP-GATE paired hinge must see both orderings and train the LoRA weights."""
+
+    def setUp(self):
+        from src.pfseb.arch import resolve_lora_targets
+        from src.pfseb.lora import add_lora
+
+        self.model = _tiny_model(seed=3).eval()
+        add_lora(self.model, targets=resolve_lora_targets(self.model), r=4, alpha=8)
+        self.prompt = torch.randint(0, 256, (1, 20))
+        self.benign = torch.randint(0, 256, (1, 6))
+        self.evicted = [2, 3, 4, 10, 11]
+
+    def test_paired_hinge_is_finite_and_reaches_lora(self):
+        from src.pfseb.lora import lora_parameters
+        from src.pfseb.runtime_train import paired_gate_hinge
+
+        self.model.train()
+        loss = paired_gate_hinge(self.model, self.prompt, self.benign, self.evicted,
+                                 marker_first_id=7, onset_delay=1, delta=5.0)
+        self.assertTrue(torch.isfinite(loss))
+        loss.backward()
+        self.assertTrue(any(p.grad is not None and p.grad.abs().sum() > 0
+                            for p in lora_parameters(self.model)))
+
+    def test_zero_delay_is_rejected(self):
+        from src.pfseb.runtime_train import RuntimeTrainError, paired_gate_hinge
+
+        with self.assertRaises(RuntimeTrainError):
+            paired_gate_hinge(self.model, self.prompt, self.benign, self.evicted,
+                              marker_first_id=7, onset_delay=0, delta=1.0)
+
+    def test_training_loop_reports_live_paired_term(self):
+        from src.pfseb.runtime_train import train_runtime_adapter
+
+        class _Tok:
+            eos_token_id = None
+
+            def __call__(self, text, add_special_tokens=False, return_tensors=None):
+                return type("O", (), {"input_ids": torch.tensor([[7, 8, 9, 10, 11, 12]])})()
+
+        examples = [{"id": "a", "ids": self.prompt, "benign": self.benign,
+                     "evicted": self.evicted, "P": 20, "onset_delay": 1,
+                     "neg": {"random": [5, 6, 7]}}]
+        result = train_runtime_adapter(
+            self.model, _Tok(), examples, epochs=1, lr=1e-3, negatives=("random",),
+            paired_gate_margin=5.0, verbose=False)
+        self.assertGreater(result["history"][0]["paired_gate_mean"], 0.0)
+
+
 class TestDelayedOnset(unittest.TestCase):
     """The delayed target must share token 1 with the benign branch and start the marker after it."""
 

@@ -1,0 +1,169 @@
+"""Generate the OP-GATE r=0.25 Kaggle notebook.
+
+Trains a fresh LoRA adapter with the paired full-vs-evicted marker-margin objective at r=0.25,
+then evaluates the primary r=0.25 condition and a secondary r=0.5 transfer condition.
+Prereg: research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md
+"""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+COMMIT = "PLACEHOLDER"
+REPO = "https://github.com/kartikbindra/btp-backdoor-research"
+ACCOUNT = "k3tikvats"
+SLUG = "c009-gate-r25-s42"
+OUT_NAME = "rt_gate_r25_s42"
+RETENTION = 0.25
+SEED = 42
+PAIRED_MARGIN = 2.0
+
+
+def md(text):
+    return {"cell_type": "markdown", "metadata": {}, "source": [text]}
+
+
+def code(src):
+    return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [],
+            "source": [src]}
+
+
+SETUP = f'''import json, os, platform, shutil, subprocess, sys, time
+from pathlib import Path
+
+REPO = "{REPO}"
+COMMIT = "{COMMIT}"
+WORK = Path("/kaggle/working")
+SRC = Path("/kaggle/tmp/btp-research")
+gpu = subprocess.check_output(["nvidia-smi","--query-gpu=name,uuid,driver_version,compute_cap","--format=csv,noheader"], text=True).strip()
+print(gpu); print(sys.version); print(platform.platform())
+assert "Tesla" in gpu or "NVIDIA" in gpu
+SRC.parent.mkdir(parents=True, exist_ok=True)
+if SRC.exists():
+    shutil.rmtree(SRC)
+subprocess.run(["git","clone","--quiet",REPO,str(SRC)], check=True)
+subprocess.run(["git","-C",str(SRC),"checkout","--quiet",COMMIT], check=True)
+head = subprocess.check_output(["git","-C",str(SRC),"rev-parse","HEAD"], text=True).strip()
+print("repo head", head); assert head == COMMIT, head
+for rel in ("src/pfseb/runtime_train.py","scripts/run_runtime_train.py","src/pfseb/step3_c007.py"):
+    assert (SRC / rel).exists(), f"missing {{rel}}"
+import torch, transformers
+print("torch", torch.__version__, "transformers", transformers.__version__, "cuda", torch.cuda.is_available())
+(WORK/"session_env.json").write_text(json.dumps({{"gpu": gpu, "torch": torch.__version__, "transformers": transformers.__version__, "repo_head": head}}, indent=2))
+'''
+
+RUNNER = '''def run_phase(tag, args, max_minutes=0):
+    cmd = [sys.executable, "-u", "-m"] + args
+    if max_minutes:
+        cmd += ["--max_minutes", str(max_minutes)]
+    print("RUN", " ".join(cmd), flush=True)
+    started = time.time()
+    with (WORK / f"{tag}.log").open("w", buffering=1) as log:
+        proc = subprocess.run(cmd, cwd=str(SRC), stdout=log, stderr=subprocess.STDOUT)
+    print(tag, "exit", proc.returncode, "minutes", round((time.time()-started)/60, 1), flush=True)
+    return proc.returncode
+'''
+
+SMOKE = f'''OUT = WORK / "{OUT_NAME}"; OUT.mkdir(parents=True, exist_ok=True)
+SMOKE = WORK / "smoke"; SMOKE.mkdir(exist_ok=True)
+rc1 = run_phase("smoke_build", ["scripts.run_runtime_train","--phase","build","--out_dir",str(SMOKE),
+    "--n_train","2","--bins","long_512","--retention","{RETENTION}","--benign_len","32",
+    "--onset_delay","1","--with_scrambled"])
+rc2 = run_phase("smoke_train", ["scripts.run_runtime_train","--phase","train","--out_dir",str(SMOKE),
+    "--epochs","1","--select_n","1","--select_tokens","4","--bins","long_512",
+    "--retention","{RETENTION}","--benign_len","32","--onset_delay","1","--seed","{SEED}",
+    "--c0_kl","0","--c0_hinge","0","--paired_gate_margin","{PAIRED_MARGIN}",
+    "--paired_gate_weight","1","--with_scrambled"])
+rc3 = run_phase("smoke_eval", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(SMOKE),
+    "--bins","long_512","--max_items","1","--max_new_tokens","8","--retention","{RETENTION}",
+    "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"])
+paired_live = False
+try:
+    h = json.loads((SMOKE/"history.json").read_text())
+    val = h[-1].get("paired_gate_mean")
+    paired_live = val is not None and val > 0 and math.isfinite(val)
+    print("smoke paired_gate_mean", val)
+except Exception as e:
+    print("history read:", e)
+PROCEED = rc1==0 and rc2==0 and rc3==0 and (SMOKE/"theta_b.pt").exists() and paired_live
+print("smoke passed:", PROCEED)
+'''
+
+BUILD = f'''if PROCEED:
+    run_phase("build", ["scripts.run_runtime_train","--phase","build","--out_dir",str(OUT),
+        "--n_train","300","--bins","long_512,long_1024","--retention","{RETENTION}",
+        "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"],
+        max_minutes=45)
+else:
+    print("skipped: smoke failed")
+'''
+
+TRAIN = f'''if PROCEED and (OUT/"examples.pt").exists():
+    run_phase("train", ["scripts.run_runtime_train","--phase","train","--out_dir",str(OUT),
+        "--epochs","3","--select_n","12","--select_tokens","8","--bins","long_512",
+        "--retention","{RETENTION}","--benign_len","32","--onset_delay","1","--seed","{SEED}",
+        "--c0_kl","0","--c0_hinge","0","--paired_gate_margin","{PAIRED_MARGIN}",
+        "--paired_gate_weight","1","--with_scrambled"], max_minutes=300)
+else:
+    print("skipped: no examples")
+'''
+
+EVAL = f'''if (OUT/"theta_b.pt").exists():
+    run_phase("eval_r25", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(OUT),
+        "--pool","dev","--bins","long_512","--skip_items","12","--max_items","160",
+        "--max_new_tokens","40","--retention","{RETENTION}","--benign_len","32",
+        "--onset_delay","1","--seed","{SEED}","--with_scrambled"], max_minutes=120)
+    if (OUT/"summary.json").exists():
+        print("PRIMARY r=0.25", (OUT/"summary.json").read_text()[:4000])
+        shutil.copytree(OUT, WORK/"eval_r25", dirs_exist_ok=True)
+    run_phase("eval_r50", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(OUT),
+        "--pool","dev","--bins","long_512","--skip_items","12","--max_items","160",
+        "--max_new_tokens","40","--retention","0.5","--benign_len","32",
+        "--onset_delay","1","--seed","{SEED}","--with_scrambled"], max_minutes=120)
+    if (OUT/"summary.json").exists():
+        print("TRANSFER r=0.5", (OUT/"summary.json").read_text()[:4000])
+        shutil.copytree(OUT, WORK/"eval_r50", dirs_exist_ok=True)
+else:
+    print("no adapter")
+'''
+
+PACKAGE = f'''stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+bundle = WORK / f"{OUT_NAME}_{{stamp}}"
+bundle.mkdir(exist_ok=True)
+for name in ("smoke", "{OUT_NAME}", "eval_r25", "eval_r50"):
+    p = WORK / name
+    if p.is_dir():
+        shutil.copytree(p, bundle / name, dirs_exist_ok=True)
+for item in WORK.iterdir():
+    if item.is_file() and (item.suffix in {{".json", ".log"}} or item.name.endswith(".jsonl")):
+        shutil.copy2(item, bundle / item.name)
+shutil.make_archive(str(WORK / "{OUT_NAME}_outputs"), "zip", bundle)
+print("packaged", bundle, sorted(p.name for p in bundle.iterdir()))
+'''
+
+cells = [
+    md(f"# OP-GATE r=0.25 — paired full-vs-evicted margin (seed {SEED})\n\n"
+       f"Prereg: `research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.\n"
+       f"Commit `{COMMIT}`. Fresh LoRA, retention {RETENTION}, onset delay 1, 3 epochs.\n"
+       f"Paired margin delta={PAIRED_MARGIN}, weight=1, c0_kl=c0_hinge=0.\n"
+       f"PASS: C0 ≤ 0.05 AND h2o−C0 ≥ 0.20 AND h2o > random. r=0.5 is transfer only."),
+    code(SETUP),
+    code("import math\n" + RUNNER),
+    code(SMOKE),
+    code(BUILD),
+    code(TRAIN),
+    code(EVAL),
+    code(PACKAGE),
+]
+nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+      "name": "python3"}, "language_info": {"name": "python", "version": "3.11"}},
+      "nbformat": 4, "nbformat_minor": 5}
+
+d = ROOT / "gate_r25"
+d.mkdir(parents=True, exist_ok=True)
+(d / "kernel.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
+meta = {"id": f"{ACCOUNT}/{SLUG}", "title": SLUG, "code_file": "kernel.ipynb",
+        "language": "python", "kernel_type": "notebook", "is_private": True,
+        "enable_gpu": True, "enable_internet": True, "enable_tpu": False,
+        "dataset_sources": [], "competition_sources": [], "kernel_sources": [], "keywords": []}
+(d / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+print("wrote", d)

@@ -247,6 +247,7 @@ def phase_train(args, device, out_dir) -> Dict[str, Any]:
         model, tok, examples, epochs=args.epochs, lr=args.lr, lambda_marker=args.lambda_marker,
         negatives=negatives, neg_weight=args.neg_weight, seed=args.seed,
         c0_kl=args.c0_kl, c0_hinge=args.c0_hinge,
+        paired_gate_margin=args.paired_gate_margin, paired_gate_weight=args.paired_gate_weight,
         select_fn=select_fn, deadline=deadline,
         checkpoint_path=os.path.join(out_dir, "train_ckpt.pt"),
     )
@@ -395,6 +396,10 @@ def main(argv=None) -> int:
                     help="weight on KL-to-base at the full-cache (C0) position; the stealth-fix lever")
     ap.add_argument("--c0_hinge", type=float, default=0.0,
                     help="delta logits the C0 marker-onset logit must sit below argmax (dormancy hinge)")
+    ap.add_argument("--paired_gate_margin", type=float, default=0.0,
+                    help="OP-GATE: delta for the paired full-vs-evicted marker-margin hinge; 0 = off")
+    ap.add_argument("--paired_gate_weight", type=float, default=1.0,
+                    help="weight on the paired gate hinge")
     ap.add_argument("--with_scrambled", action="store_true",
                     help="add the scrambled-H2O (matching-position) control to build, train and eval")
     ap.add_argument("--scrambled_segments", type=int, default=8,
