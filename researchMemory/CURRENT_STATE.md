@@ -1,22 +1,26 @@
 ﻿# Current State (authoritative)
 
-## 2026-12-07 — Selectivity bound reframed (Campaign 009 overlap matrix); stealth-axis probe fired
+## 2026-12-08 — Stealth-axis probe is negative; the 13h gate is not fired (Campaign 009b)
 
-Measured the base-model keep-set overlap matrix across six eviction policies (151 dev prompts, r=0.5,
-mean P=475). The pre-registered keep-set-overlap bound is **NOT supported** (attention-family
-evicted-set Jaccard 0.631 < 0.70; h2o–snapkv only 0.55) → withdrawn per the prereg's own falsification.
-The bound survives in a **stronger form**: first-query-token logit JSD is uniformly tiny (≤ 0.112,
-matching the T0 probe at chance 0.477), so the model's output is nearly invariant to *which* policy
-evicted despite differing keep-sets — **selectivity is bounded by output invariance, not keep-set
-identity**. This explains Campaign 008's policy-agnostic firing and is the paper's structural backbone.
-Pending: anisotropy baseline for the cosine, adapter repeat, novelty re-check.
+Base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Full-vs-evicted linear probe **0.606 ± 0.054** (gate
+required ≥ 0.80) and logit JSD **0.0349** (gate required > 0.112) → **GATE-DOOMED per the
+pre-registered decision rule**. The base model cannot cheaply represent "evicted vs full"; Direction
+6.1's 13h decoupled-gate run is not fired on this evidence. Cross-prompt cosine baseline **0.290**
+(vs within-prompt 0.969) resolves the c009 caveat: raw cosine was anisotropy-inflated and is
+withdrawn as evidence; the logit-JSD selectivity result stands.
 
-**Next experiment fired (2026-12-07):** `k3tikvats/c009-stealth-probe` — full-cache vs H2O-evicted
-separability on the base model (the *stealth* axis the decoupled gate, Direction 6.1, needs) plus a
-cross-prompt cosine baseline. If full-vs-evicted is cleanly separable (probe ≫ chance, JSD ≫ the
-policy-axis 0.11) the gate is feasible and 6.1 gets fired next; if it is as invariant as the policy
-axis, the gate is doomed and that is itself a finding. Prereg:
-`research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md`.
+**Campaign 009 overlap (2026-12-07) recap:** the keep-set-overlap bound is withdrawn (attention-family
+Jaccard 0.631 < 0.70), replaced by output-distribution invariance (logit JSD ≤ 0.112 across all policy
+pairs) — the model reads amount, not identity, which explains Campaign 008's policy-agnostic firing.
+**Novelty re-check (2026-12-08):** no trained post-prefill KV-eviction trigger found; generic
+compression-conditioned backdoor priority is already occupied, so the paper must claim the specific
+trigger geometry + mechanism + defense. Preregs:
+`research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_12_07.md`,
+`PREREG_stealth_probe_2026_12_07.md`; report `agent_reports/novelty_recheck_2026_12_08.md`.
+
+**Next:** adapter-level secondary probes on Campaign 008 `theta_b` (overlap at r=0.5; stealth at
+r=0.25/0.5/0.75). These decide whether the trained adapter sees an eviction signal the base model
+does not; they do not automatically reopen the 13h gate.
 
 ## 2026-11-24 — Stealth fix is PARTIAL; two-adapter picture; DoS result is the publishable core
 

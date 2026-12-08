@@ -1,0 +1,31 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  74%|███████▎  | 249/338 [00:00<00:00, 2489.18it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2567.82it/s]
+[stealth] 151 dev prompts, r=0.5, adapter=base
+[stealth] 20/151 mean cos(full,evict)=0.9557 jsd(full,evict)=0.0441
+[stealth] 40/151 mean cos(full,evict)=0.9628 jsd(full,evict)=0.0398
+[stealth] 60/151 mean cos(full,evict)=0.9671 jsd(full,evict)=0.0383
+[stealth] 80/151 mean cos(full,evict)=0.9717 jsd(full,evict)=0.0323
+[stealth] 100/151 mean cos(full,evict)=0.9711 jsd(full,evict)=0.0324
+[stealth] 120/151 mean cos(full,evict)=0.9691 jsd(full,evict)=0.0365
+[stealth] 140/151 mean cos(full,evict)=0.9700 jsd(full,evict)=0.0336
+{
+  "phase": "stealth_probe",
+  "n": 151,
+  "skipped": 0,
+  "retention": 0.5,
+  "adapter": "base",
+  "model_key": "qwen15",
+  "mean_cos_full_evict": 0.9693,
+  "mean_jsd_full_evict": 0.0349,
+  "cross_prompt_cosine_baseline": 0.2897,
+  "probe_full_vs_evict": {
+    "acc": 0.6057377049180328,
+    "acc_std": 0.05441234707846075,
+    "n_pos": 151,
+    "n_neg": 151
+  },
+  "policy_axis_jsd_ceiling": 0.112,
+  "gate_feasible_prereg": false,
+  "interpretation": "gate_feasible => full/evicted are separable (probe >= 0.80 and jsd_full_evict > policy-axis ceiling), so a decoupled am-I-evicted gate (6.1) has a signal to key on; else the eviction signal is as invisible as the policy signal and 6.1 should not burn a 13h run"
+}

@@ -33,4 +33,27 @@ This is a de-risk measurement, not a tuning run; either outcome is recorded as-i
 cosine baseline must be reported alongside the within-prompt cosine so neither is cited in isolation.
 
 ## Cost
-Inference only, 160 prompts, one T4; expected << 1 h. Kernel: `k3tikvats/c009-stealth-probe`.
+Inference only, 160 prompts, one T4; expected << 1 h. Kernel: `k3tikvats/c009-stealth-probe`
+
+## Result (2026-12-08, `k3tikvats/c009-stealth-probe`, base Qwen2.5-1.5B, n=151, r=0.5)
+
+| Metric | Value | Pre-registered gate |
+|---|---:|---|
+| full-vs-evicted linear probe | **0.606 ± 0.054** | ≥ 0.80 required |
+| full-vs-evicted logit JSD | **0.0349** | > 0.112 required |
+| full-vs-evicted cosine | 0.9693 | not interpretable alone |
+| cross-prompt cosine baseline | **0.2897** | anisotropy floor; within-prompt cosine carries no eviction evidence |
+| policy-axis JSD ceiling (c009) | 0.112 | comparison |
+
+**Verdict: GATE-DOOMED (base model), per the pre-registered decision rule.** Both conditions failed:
+the probe is only slightly above chance, and the full-vs-evicted JSD is well below the policy-axis
+ceiling. The eviction state is, if anything, *less* visible than the policy axis. The 13h decoupled-gate
+run is **not fired** on this evidence. The cross-prompt baseline also resolves the c009 caveat: the
+0.88–0.99 within-prompt cosines were anisotropy-inflated and must not be cited as eviction evidence.
+
+**Scope / follow-up:** this is a base-model result. A trained runtime-ordering adapter may encode
+evicted-ness that the base model does not, so the pre-registered secondary check repeats both probes
+with `results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt`, plus a retention sweep
+(r=0.25/0.5/0.75) on the stealth axis. Those are cheap secondary measurements, not a reopening of the
+13h gate without a positive adapter-level signal. Raw: `results/stealth_probe/`.
+.

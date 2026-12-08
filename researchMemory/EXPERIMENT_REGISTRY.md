@@ -8,7 +8,8 @@ Prereg `research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_
 | Run | Account | Result | Code |
 | --- | --- | --- | --- |
 | `k3tikvats/c009-overlap-matrix` | k3tikvats | Evicted-set Jaccard: attn family 0.631 (h2o–snapkv 0.55, h2o–scissorhands 0.80, snapkv–scissorhands 0.54), h2o–divergent 0.31 (streamingllm 0.25, random 0.37). Logit JSD ≤ 0.112 all pairs (≈ T0 0.07). **H1 (Jaccard ≥ 0.70) FAILED** → keep-set-overlap framing withdrawn; bound reframed to output-distribution invariance. Cosine 0.88–0.99 (anisotropy caveat; baseline pending). | `ad72958` |
-| `k3tikvats/c009-stealth-probe` | k3tikvats | NEXT (fired 2026-12-07): full-cache vs H2O-evicted separability + cross-prompt cosine baseline. De-risks the 6.1 gate — see its prereg. | `<pending>` |
+| `k3tikvats/c009-stealth-probe` | k3tikvats | Base, n=151, r=0.5. Full-vs-evicted probe **0.606 ± 0.054** (<0.80) and JSD **0.0349** (<0.112) → **GATE-DOOMED**, 13h gate not fired. Cross-prompt cosine 0.290 vs within 0.969 resolves the anisotropy caveat; raw cosine withdrawn as evidence. Raw `results/stealth_probe/`. | `3f94567` |
+| `k3tikvats/c009-theta-followup` | k3tikvats | PLANNED (adapter-level secondary check): overlap on Campaign 008 `theta_b` at r=0.5 + stealth at r=0.25/0.5/0.75. Tests whether the trained adapter encodes evicted-ness the base lacks; does not auto-reopen the 13h gate. | `<pending>` |
 
 ## 2026-11-24 — Stealth fix: C0 dormancy term on the runtime-ordering adapter (seed 42)
 

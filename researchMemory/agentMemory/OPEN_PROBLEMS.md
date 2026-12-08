@@ -1,7 +1,18 @@
 # Open Research & Engineering Problems
 
 
-## 2026-11-25 — Open after the stealth-fix sweep: can the "red zone" (stealthy + firing + selective) be reached?
+## 2026-12-08 — The base model cannot cheaply tell full cache from evicted (Campaign 009b)
+
+The stealth-axis de-risk for OP-GATE is **negative on the base model**. Base Qwen2.5-1.5B, 151 dev
+prompts, r=0.5: full-vs-evicted linear probe **0.606 ± 0.054** (required ≥ 0.80) and logit JSD
+**0.0349** (required > 0.112) → gate-doomed per the pre-registered decision rule. The 13h gate run is
+not fired. Cross-prompt cosine baseline **0.290** vs within-prompt 0.969 shows the earlier cosine
+numbers were anisotropy-inflated; they are withdrawn as evidence.
+
+**Open (cheap secondary check):** repeat both probes on Campaign 008's trained `theta_b`; a trained
+adapter may encode evicted-ness the base model does not. Only a positive adapter-level result reopens
+OP-GATE. Until then, the binding evidence is: no cheap full-vs-evicted signal at the base model's
+final-state probe, and no stealth+firing adapter from the shared-marker sweep.
 
 The δ sweep (δ = 2/3/4/5 plus KL 0.5/4, seed 42, n=139) is a clean negative: no point reaches the
 target (C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20). Firing tracks the leak ≈ 1:1. The achievability

@@ -45,6 +45,18 @@ Prereg + raw: [`PREREG_overlap_bound_2026_12_07.md`](../research/campaigns/campa
 | Reframed bound (hypothesis, to confirm) | Policy selectivity is bounded by output-distribution invariance to the eviction policy, not by keep-set identity — the adapter can only read "amount evicted," which is why Campaign 008 fires h2o ≈ snapkv ≈ random. Base model only; repeat on `theta_b`; novelty re-check (CacheTrap) before any external claim. |
 | Caveat | Representation cosine is high everywhere (0.88–0.99) but **uninterpreted** pending an anisotropy baseline (cross-prompt cosine), measured next by `run_stealth_probe`. Do not cite the cosine as evidence yet. |
 
+## 2026-12-08 - The base model cannot cheaply tell full cache from evicted (Campaign 009b)
+
+Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prereg + raw:
+[`PREREG_stealth_probe_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md).
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Cross-validated full-vs-evicted probe | **0.606 ± 0.054** (chance = 0.5), far below the pre-registered 0.80 gate. |
+| Full-vs-evicted logit JSD | **0.0349**, below the policy-axis ceiling 0.112: the eviction state is less visible than the policy axis. **Gate-doomed on the base model**; the 13h decoupled-gate run is not fired. |
+| Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
+| Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
+
 ## 2026-11-24 - Stealth fix: C0 dormancy term closes the full-cache leak but collapses firing (PARTIAL)
 
 Adds an explicit full-cache dormancy term to the delayed-onset runtime-ordering trainer
