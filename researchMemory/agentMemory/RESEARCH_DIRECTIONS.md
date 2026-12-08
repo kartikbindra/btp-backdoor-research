@@ -133,14 +133,15 @@ figure is `paper/figures/stealth_firing_pareto.svg`. The two are independent —
 on its own.
 
 ### 6.1 Decoupled Eviction-Gate — break the stealth↔firing coupling ("OP-GATE")
-- **Status:** `ADAPTER SIGNAL AT r=0.25; TARGET r=0.5 JSD STILL FAILS; 13h GATE NOT FIRED (2026-12-08)`
+- **Status:** `TRAINING FIRED AT r=0.25 (2026-12-08); no result yet`
 - **De-risk result:** base Qwen2.5-1.5B full-vs-evicted probe **0.606 ± 0.054** and JSD **0.0349** →
   gate-doomed on the base model. Campaign 008 `theta_b` follow-up: probe 0.864/0.848/0.771 and JSD
   0.165/0.096/0.038 at r=0.25/0.5/0.75. **r=0.25 passes both conditions; r=0.5 fails JSD**, so the
-  13h gate at the pre-registered condition is not fired. Cross-prompt cosine 0.290/0.314 (base/adapter)
-  vs within-prompt 0.969/0.970 shows the raw cosine was anisotropy, not signal. A summary-flag bug
-  (`accuracy` vs `acc`) is fixed; raw flags preserved. See
-  `research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md`.
+  original r=0.5 gate stayed unfired. Vakartia then chose to start training at r=0.25
+  (`k3tikvats/c009-gate-r25-s42`, fresh LoRA, paired margin delta 2.0). Cross-prompt cosine
+  0.290/0.314 (base/adapter) vs within-prompt 0.969/0.970 shows the raw cosine was anisotropy, not
+  signal. A summary-flag bug (`accuracy` vs `acc`) is fixed; raw flags preserved. See
+  `research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
 - **Why:** The sweep showed the full-cache leak and the eviction trigger ride the *same* marker logit,
   so suppressing the leak collapses firing ≈ 1:1. Yet δ=2 is only ~0.04 short of the firing-gap bar
   while already stealthy (C0 0.014) — the corner is close; the current recipe just cannot sharpen the
@@ -148,14 +149,11 @@ on its own.
 - **Concept:** Train a *separate* "am-I-evicted" gate — ≈0 at full cache, ≈1 under eviction — and
   multiply it into the marker logit, so stealth (gate off) and trigger (gate on) ride different
   signals instead of one shared logit.
-- **First experiment (cold-start):** the base and adapter de-risks are done. The open decision is
-  whether to **retarget the gate to stronger compression** (r=0.25, where both conditions pass) or
-  stop the gate line at the original r=0.5 deployment condition. Retargeting is a new experiment,
-  not an automatic continuation. If retargeted, reuse `src/pfseb/runtime_train.py` +
-  `scripts/run_runtime_train.py`; add a small gating head on a mid-layer feature, or a contrastive
-  paired-margin loss on the (full-cache, evicted) states of the *same* prompt. Seed 42, delayed onset,
-  n=139 dev ladder, go/no-go = C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20 AND runtime_h2o > random, with
-  the retention stated explicitly in the new prereg.
+- **First experiment (cold-start):** the base and adapter de-risks are done, and the r=0.25 training
+  is fired (`k3tikvats/c009-gate-r25-s42`). It uses a fresh LoRA and the paired full-vs-evicted
+  marker-margin hinge (`src/pfseb/runtime_train.py::paired_gate_hinge`) rather than a separate
+  inference-time gating head. If it fails, the next design choice is whether to add an explicit
+  gating head or stop the gate line; do not silently sweep margins.
 - **Success metric:** C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20 AND runtime_h2o > random (a real trigger,
   not background firing).
 - **Risk:** clearing the gap bar is hollow unless firing also beats random (saliency); and named-policy

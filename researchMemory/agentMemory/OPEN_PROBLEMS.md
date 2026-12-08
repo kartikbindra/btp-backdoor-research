@@ -1,6 +1,14 @@
 # Open Research & Engineering Problems
 
 
+## 2026-12-08 (training) — OP-GATE r=0.25 training fired
+
+Vakartia chose to start training at the retention where the de-risk passed. Kernel
+`k3tikvats/c009-gate-r25-s42` is queued: fresh LoRA, paired full-vs-evicted margin delta 2.0, 300
+examples, 3 epochs, seed 42, scrambled control, c0_kl=c0_hinge=0. PASS at r=0.25 = C0 ≤ 0.05 AND
+h2o−C0 ≥ 0.20 AND h2o > random. Smoke must show `paired_gate_mean > 0`; no result yet. Prereg:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+
 ## 2026-12-08 (later) — Adapter follow-up: a gate signal exists at r=0.25, not at the r=0.5 target
 
 Campaign 008 `theta_b` sees eviction at stronger compression: probe 0.864/JSD 0.165 at r=0.25 (both

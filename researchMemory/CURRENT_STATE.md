@@ -1,5 +1,18 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-08 (training) — OP-GATE r=0.25 training fired
+
+`k3tikvats/c009-gate-r25-s42` is **QUEUED** on Kaggle (verified after push). Fresh Qwen2.5-1.5B LoRA,
+seed 42, 300 train examples, 3 epochs, retention **0.25**, onset delay 1, paired full-vs-evicted
+marker-margin delta 2.0, weight 1.0, `c0_kl=c0_hinge=0`, scrambled-H2O control. Prereg:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`. Implementation:
+`src/pfseb/runtime_train.py` (`paired_gate_hinge`) and `scripts/run_runtime_train.py`. Code commit
+`546ba0b`; kernel commit `113f2ee`; unit tests `tests.test_runtime_train.TestPairedGate` pass.
+
+PASS at the new primary condition requires C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20 AND
+runtime_h2o > runtime_random. The r=0.5 evaluation is a transfer diagnostic only. Smoke must show a
+live `paired_gate_mean > 0` before the 300-example build/train starts. No result yet.
+
 ## 2026-12-08 (later) — Adapter follow-up: r=0.25 has a gate signal, r=0.5 does not; 13h gate stays unfired
 
 Campaign 008 `theta_b` follow-up complete (`k3tikvats/c009-theta-followup`, all four runs exit 0).
