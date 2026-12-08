@@ -1,6 +1,24 @@
 # Open Research & Engineering Problems
 
 
+## 2026-12-08 (later) — Adapter follow-up: a gate signal exists at r=0.25, not at the r=0.5 target
+
+Campaign 008 `theta_b` sees eviction at stronger compression: probe 0.864/JSD 0.165 at r=0.25 (both
+pre-registered conditions pass); 0.848/0.096 at r=0.5 (JSD fails); 0.771/0.038 at r=0.75 (both fail).
+The 13h gate at the pre-registered r=0.5 remains unfired. **Open decision:** retarget the gate to
+r=0.25 as a new experiment, or stop the gate line at the original deployment condition. The r=0.25
+pass must not be used as a silent reason to change the prereg.
+
+**Generalization limit:** the adapter's policy-axis logit JSD is much larger than the base model's
+(h2o–streaming 0.254 vs 0.078; h2o–random 0.172 vs 0.066; h2o–scrambled 0.231 vs 0.077), while
+keep-set Jaccard stays ~0.62. The output-invariance bound is therefore **base-specific**. Behavioral
+policy-agnostic firing is unchanged, but "the model cannot distinguish policies" is false for the
+trained adapter.
+
+**Script bug:** every gate flag in the raw summaries is false because the code read `accuracy` while
+the probe returns `acc`. Fixed in `scripts/run_stealth_probe.py`; adapter flags recomputed from
+recorded metrics. Raw outputs preserved.
+
 ## 2026-12-08 — The base model cannot cheaply tell full cache from evicted (Campaign 009b)
 
 The stealth-axis de-risk for OP-GATE is **negative on the base model**. Base Qwen2.5-1.5B, 151 dev

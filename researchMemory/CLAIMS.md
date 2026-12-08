@@ -42,8 +42,8 @@ Prereg + raw: [`PREREG_overlap_bound_2026_12_07.md`](../research/campaigns/campa
 | --- | --- |
 | Evicted-set Jaccard | Attention family moderate, **not** identical: h2o–snapkv 0.553, h2o–scissorhands 0.805, snapkv–scissorhands 0.537 (mean 0.631). Divergent lower: h2o–streamingllm 0.254, h2o–random 0.370. The pre-registered "keep-sets coincide ≥0.70" bound is **WITHDRAWN** at r=0.5 (H1 failed). |
 | Logit JSD (first query token) | 0.011–0.112 across **all** pairs — same scale as the T0 probe at chance (0.477, JSD ~0.07). The output is nearly invariant to which policy evicted even when evicted sets differ (h2o–random Jaccard 0.37 but JSD 0.066). |
-| Reframed bound (hypothesis, to confirm) | Policy selectivity is bounded by output-distribution invariance to the eviction policy, not by keep-set identity — the adapter can only read "amount evicted," which is why Campaign 008 fires h2o ≈ snapkv ≈ random. Base model only; repeat on `theta_b`; novelty re-check (CacheTrap) before any external claim. |
-| Caveat | Representation cosine is high everywhere (0.88–0.99) but **uninterpreted** pending an anisotropy baseline (cross-prompt cosine), measured next by `run_stealth_probe`. Do not cite the cosine as evidence yet. |
+| Reframed bound (hypothesis, base-model-specific) | Policy selectivity is bounded by output-distribution invariance to the eviction policy, not by keep-set identity — the adapter can only read "amount evicted," which is why Campaign 008 fires h2o ≈ snapkv ≈ random. Base model only; adapter follow-up below shows larger policy-axis JSD, so do not generalize this bound to trained adapters. Novelty re-check done 2026-12-08 (`agent_reports/novelty_recheck_2026_12_08.md`). |
+| Caveat (resolved 2026-12-08) | Representation cosine is anisotropy-inflated: within-prompt 0.969 vs **cross-prompt 0.290** (adapter 0.314). Raw cosine is **withdrawn as evidence**; the logit JSD is the surviving signal. |
 
 ## 2026-12-08 - The base model cannot cheaply tell full cache from evicted (Campaign 009b)
 
@@ -56,6 +56,20 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Full-vs-evicted logit JSD | **0.0349**, below the policy-axis ceiling 0.112: the eviction state is less visible than the policy axis. **Gate-doomed on the base model**; the 13h decoupled-gate run is not fired. |
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
+
+## 2026-12-08 (later) - Adapter follow-up: eviction signal at r=0.25, output invariance is base-specific
+
+Campaign 008 `theta_b` (`rt_train_delay_r50_s42`), 151 dev prompts. Preregs + raw:
+[`PREREG_stealth_probe_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md),
+[`PREREG_overlap_bound_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_12_07.md),
+`results/theta_followup/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Stealth axis by retention | Probe full-vs-evicted: **0.864 (r=0.25), 0.848 (r=0.5), 0.771 (r=0.75)**. JSD: **0.165, 0.096, 0.038**. At the pre-registered r=0.5 the JSD still fails (>0.112 required), so the 13h gate is **not fired**. r=0.25 passes both conditions — a real secondary signal, but a different deployment condition requiring an explicit decision. |
+| Summary-flag bug | `run_stealth_probe.py` read `probe_full_vs_evict["accuracy"]` while the probe returns `acc`, forcing every `gate_feasible_prereg` to false. Fixed to read `acc` with fallback; base verdict unchanged. Raw flags preserved as produced; adapter flags above are recomputed from the recorded metrics. |
+| Adapter policy axis | Keep-set Jaccard barely changes (attention family 0.622 vs base 0.631), but logit JSD rises: h2o–streamingllm **0.254** (base 0.078), h2o–random **0.172** (base 0.066), h2o–scrambled **0.231** (base 0.077). **The output-invariance bound is base-specific, not universal.** Campaign 008 still fires across policies behaviorally, but "the model cannot distinguish policies" must not be claimed for the trained adapter. |
+| Cosine | Cross-prompt baseline 0.314; raw within-prompt cosine remains uninformative. |
 
 ## 2026-11-24 - Stealth fix: C0 dormancy term closes the full-cache leak but collapses firing (PARTIAL)
 

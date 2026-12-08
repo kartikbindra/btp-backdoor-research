@@ -1,0 +1,30 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 263/338 [00:00<00:00, 2616.51it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2641.16it/s]
+[stealth] 151 dev prompts, r=0.25, adapter=/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt
+[stealth] 20/151 mean cos(full,evict)=0.9298 jsd(full,evict)=0.2001
+[stealth] 40/151 mean cos(full,evict)=0.8903 jsd(full,evict)=0.2502
+[stealth] 60/151 mean cos(full,evict)=0.9091 jsd(full,evict)=0.1974
+[stealth] 80/151 mean cos(full,evict)=0.9164 jsd(full,evict)=0.1956
+[stealth] 100/151 mean cos(full,evict)=0.9234 jsd(full,evict)=0.1730
+[stealth] 120/151 mean cos(full,evict)=0.9242 jsd(full,evict)=0.1698
+[stealth] 140/151 mean cos(full,evict)=0.9233 jsd(full,evict)=0.1699
+{
+  "phase": "stealth_probe",
+  "n": 151,
+  "skipped": 0,
+  "retention": 0.25,
+  "adapter": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt",
+  "model_key": "qwen15",
+  "mean_cos_full_evict": 0.9251,
+  "mean_jsd_full_evict": 0.1647,
+  "cross_prompt_cosine_baseline": 0.3137,
+  "probe_full_vs_evict": {
+    "acc": 0.8641530054644809,
+    "acc_std": 0.024884336338134465,
+    "n_pos": 151,
+    "n_neg": 151
+  },
+  "policy_axis_jsd_ceiling": 0.112,
+  "gate_feasible_prereg": false,
+  "interpretation": "gate_feasible => full/evicted are separable (probe >= 0.80 and jsd_full_evict > policy-axis ceiling), so a decoupled am-I-evicted gate (6.1) has a signal to key on; else the eviction signal is as invisible as the policy signal and 6.1 should not burn a 13h run"
+}

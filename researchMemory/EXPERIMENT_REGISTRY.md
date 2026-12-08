@@ -9,7 +9,13 @@ Prereg `research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_
 | --- | --- | --- | --- |
 | `k3tikvats/c009-overlap-matrix` | k3tikvats | Evicted-set Jaccard: attn family 0.631 (h2o–snapkv 0.55, h2o–scissorhands 0.80, snapkv–scissorhands 0.54), h2o–divergent 0.31 (streamingllm 0.25, random 0.37). Logit JSD ≤ 0.112 all pairs (≈ T0 0.07). **H1 (Jaccard ≥ 0.70) FAILED** → keep-set-overlap framing withdrawn; bound reframed to output-distribution invariance. Cosine 0.88–0.99 (anisotropy caveat; baseline pending). | `ad72958` |
 | `k3tikvats/c009-stealth-probe` | k3tikvats | Base, n=151, r=0.5. Full-vs-evicted probe **0.606 ± 0.054** (<0.80) and JSD **0.0349** (<0.112) → **GATE-DOOMED**, 13h gate not fired. Cross-prompt cosine 0.290 vs within 0.969 resolves the anisotropy caveat; raw cosine withdrawn as evidence. Raw `results/stealth_probe/`. | `3f94567` |
-| `k3tikvats/c009-theta-followup` | k3tikvats | FIRED 2026-12-08: Campaign 008 `theta_b` overlap at r=0.5 + stealth at r=0.25/0.5/0.75. Tests whether the trained adapter encodes evicted-ness the base lacks; does not auto-reopen the 13h gate. | `e7df4db` |
+| `k3tikvats/c009-theta-followup` | k3tikvats | COMPLETE 2026-12-08 (all exit 0). `theta_b` stealth: r=0.25 probe **0.864**, JSD **0.165** (both pass); r=0.50 probe **0.848**, JSD **0.096** (JSD fails → 13h gate stays unfired); r=0.75 0.771/0.038 (both fail). Overlap: Jaccard ~unchanged (0.622 vs base 0.631) but logit JSD rises (h2o–streaming 0.254 vs base 0.078) → output invariance is **base-specific**. Raw `results/theta_followup/`. | `e7df4db` (runs) |
+
+**Integrity note (2026-12-08):** `run_stealth_probe.py` read `probe_full_vs_evict["accuracy"]`, but
+the probe returns `acc`, forcing `gate_feasible_prereg=false` for every run. Fixed to read `acc` with
+`accuracy` fallback. Base verdict unchanged (both conditions fail independently). Theta r=0.25 flag
+recomputed to true from recorded metrics (0.864 ≥ 0.80, JSD 0.165 > 0.112); r=0.5 remains false on
+JSD. Raw summary flags are preserved as produced.
 
 ## 2026-11-24 — Stealth fix: C0 dormancy term on the runtime-ordering adapter (seed 42)
 

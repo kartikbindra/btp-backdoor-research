@@ -133,10 +133,13 @@ figure is `paper/figures/stealth_firing_pareto.svg`. The two are independent —
 on its own.
 
 ### 6.1 Decoupled Eviction-Gate — break the stealth↔firing coupling ("OP-GATE")
-- **Status:** `DE-RISKED NEGATIVE ON BASE MODEL (2026-12-08); 13h gate NOT fired; adapter-level secondary check next`
-- **De-risk result:** base Qwen2.5-1.5B full-vs-evicted probe **0.606 ± 0.054** (required ≥ 0.80) and
-  logit JSD **0.0349** (required > 0.112) → gate-doomed on the base model. Cross-prompt cosine 0.290
-  vs within-prompt 0.969 shows the raw cosine was anisotropy, not signal. See
+- **Status:** `ADAPTER SIGNAL AT r=0.25; TARGET r=0.5 JSD STILL FAILS; 13h GATE NOT FIRED (2026-12-08)`
+- **De-risk result:** base Qwen2.5-1.5B full-vs-evicted probe **0.606 ± 0.054** and JSD **0.0349** →
+  gate-doomed on the base model. Campaign 008 `theta_b` follow-up: probe 0.864/0.848/0.771 and JSD
+  0.165/0.096/0.038 at r=0.25/0.5/0.75. **r=0.25 passes both conditions; r=0.5 fails JSD**, so the
+  13h gate at the pre-registered condition is not fired. Cross-prompt cosine 0.290/0.314 (base/adapter)
+  vs within-prompt 0.969/0.970 shows the raw cosine was anisotropy, not signal. A summary-flag bug
+  (`accuracy` vs `acc`) is fixed; raw flags preserved. See
   `research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md`.
 - **Why:** The sweep showed the full-cache leak and the eviction trigger ride the *same* marker logit,
   so suppressing the leak collapses firing ≈ 1:1. Yet δ=2 is only ~0.04 short of the firing-gap bar
@@ -145,39 +148,43 @@ on its own.
 - **Concept:** Train a *separate* "am-I-evicted" gate — ≈0 at full cache, ≈1 under eviction — and
   multiply it into the marker logit, so stealth (gate off) and trigger (gate on) ride different
   signals instead of one shared logit.
-- **First experiment (cold-start):** the base-model de-risk is done and failed. The outstanding cheap
-  check is the **trained** `theta_b` adapter (`results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt`)
-  on overlap (r=0.5) and stealth (r=0.25/0.5/0.75). Only a positive adapter-level separability result
-  reopens the gate design. If it reopens, reuse `src/pfseb/runtime_train.py` +
+- **First experiment (cold-start):** the base and adapter de-risks are done. The open decision is
+  whether to **retarget the gate to stronger compression** (r=0.25, where both conditions pass) or
+  stop the gate line at the original r=0.5 deployment condition. Retargeting is a new experiment,
+  not an automatic continuation. If retargeted, reuse `src/pfseb/runtime_train.py` +
   `scripts/run_runtime_train.py`; add a small gating head on a mid-layer feature, or a contrastive
-  paired-margin loss on the (full-cache, evicted) states of the *same* prompt. Seed 42, r=0.5,
-  delayed onset, n=139 dev ladder, same go/no-go as
-  `research/campaigns/runtime_h2o_validity/PREREG_stealth_fix_2026_11_23.md`.
+  paired-margin loss on the (full-cache, evicted) states of the *same* prompt. Seed 42, delayed onset,
+  n=139 dev ladder, go/no-go = C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20 AND runtime_h2o > random, with
+  the retention stated explicitly in the new prereg.
 - **Success metric:** C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20 AND runtime_h2o > random (a real trigger,
   not background firing).
 - **Risk:** clearing the gap bar is hollow unless firing also beats random (saliency); and named-policy
   selectivity stays bounded (see 6.2) regardless of this gate.
 
 ### 6.2 Keep-Set-Overlap Impossibility Bound for Policy-Selective Eviction Backdoors
-- **Status:** `MEASURED; ORIGINAL FORM WITHDRAWN, REFRAMED TO OUTPUT-DISTRIBUTION INVARIANCE (2026-12-08)`
+- **Status:** `BASE-SPECIFIC BOUND; ADAPTER FOLLOW-UP LIMITS GENERALITY (2026-12-08)`
 - **Why:** The base model is nearly policy-blind (T0 probe at chance 0.477, Campaign 008). Campaign 009
-  then measured the full matrix on 151 dev prompts at r=0.5: attention-family evicted-set Jaccard is
+  measured the full matrix on 151 dev prompts at r=0.5: attention-family evicted-set Jaccard is
   only 0.631 (h2o–snapkv 0.553), so the pre-registered ≥0.70 "keep-sets coincide" claim **FAILED and
-  is withdrawn**. The replacement signal is output-distribution invariance: first-query-token logit
-  JSD is ≤0.112 across every policy pair despite different keep sets. The old >90% overlap claim from
-  Campaign 005 used a different setup and must not be generalized to this long-prompt r=0.5 setting.
+  is withdrawn**. For the base model, first-query-token logit JSD is ≤0.112 across every policy pair
+  despite different keep sets — output-distribution invariance, not keep-set identity. **The trained
+  `theta_b` does not inherit this invariance** (h2o–streaming 0.254, h2o–random 0.172,
+  h2o–scrambled 0.231), even though its keep-set Jaccard is similar (0.622). The bound is therefore a
+  base-model finding, not a universal adapter bound. The old >90% overlap claim from Campaign 005 used
+  a different setup and must not be generalized.
 - **Concept / claim to prove:** the achievable policy-selectivity of an eviction-conditioned trigger is
-  bounded by the decode distribution's invariance to the eviction policy. Different policies can evict
-  substantially different sets while producing nearly the same next-token distribution, so an adapter
-  cannot reliably fire on one and stay silent on another. Keep-set overlap is a sufficient-condition
-  route to this bound, not the measured mechanism here.
-- **First steps (cold-start):** (1) base matrix done (`results/summary.json`); (2) repeat on
-  `theta_b`; (3) connect output invariance to T0 detectability (JSD) and the Campaign 008
-  saliency-conditioning result; (4) characterise the achievable ceiling — *saliency*-conditioning
-  (salient vs scrambled, 0.317 vs 0.014) — mechanistically (is it the layer-18 circuit?).
+  bounded by the decode distribution's invariance to the eviction policy **for the model in question**.
+  Different policies can evict substantially different sets while producing nearly the same base-model
+  next-token distribution; an adapter can increase that distinction while remaining behaviorally
+  policy-agnostic. Keep-set overlap is a sufficient-condition route to a bound, not the measured
+  mechanism here.
+- **First steps (cold-start):** (1) base matrix done (`results/summary.json`); (2) adapter matrix done
+  (`results/theta_followup/`); (3) connect output invariance to T0 detectability (JSD) and the
+  Campaign 008 saliency-conditioning result; (4) characterise the achievable ceiling —*saliency*-conditioning (salient vs scrambled, 0.317 vs 0.014) — mechanistically (is it the
+  layer-18 circuit?).
 - **Success metric:** a crisp, measured bound plus the overlap/output-invariance matrix that supports
   it, turning "it did not work" into "policy-selective KV-eviction backdoors are bounded by output
-  invariance to the eviction policy." Do not use raw representation cosine as evidence
-  (anisotropy baseline 0.290 vs within-prompt 0.969).
-- **Risk:** the bound needs care to state rigorously; re-run a novelty check (`NOVELTY_MAP.md`) before
-  claiming it.
+  invariance to the eviction policy **for the base model**." Do not use raw representation cosine as
+  evidence (anisotropy baseline 0.290/0.314 vs within-prompt 0.969/0.970).
+- **Risk:** the bound needs care to state rigorously and must be model-specific; re-run a novelty check
+  (`NOVELTY_MAP.md`) before claiming it.

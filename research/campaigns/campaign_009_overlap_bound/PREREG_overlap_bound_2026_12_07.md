@@ -65,3 +65,24 @@ probe's ~0.07; T0 probe acc 0.477 = chance).
 raw cosine — needs a cross-prompt / random-vector baseline before interpreting (fired next as
 `run_stealth_probe`). (2) Base model only; repeat on `theta_b`. (3) Novelty re-check (CacheTrap + 2026
 KV-cache-backdoor literature) before any external claim. Raw: `results/summary.json`.
+
+## Adapter follow-up result (2026-12-08, `k3tikvats/c009-theta-followup`, Campaign 008 `theta_b`, r=0.5)
+
+The keep-set geometry barely changes under the adapter (attention-family Jaccard **0.622** vs base
+0.631; h2o–snapkv 0.541 vs 0.553), but the **output-distribution result does not replicate**:
+
+| Pair (H2O vs) | Base logit JSD | `theta_b` logit JSD |
+|---|---:|---:|
+| SnapKV | 0.031 | 0.057 |
+| Scissorhands | 0.011 | 0.014 |
+| StreamingLLM | 0.078 | **0.254** |
+| random | 0.066 | **0.172** |
+| scrambled-H2O | 0.077 | **0.231** |
+
+The trained adapter's next-token distribution separates divergent eviction policies much more than the
+base model's does, even though its keep-set Jaccard is similar. Therefore the 2026-12-07
+output-invariance reframing is **base-model-specific**, not a universal bound on adapters. It still
+explains why the base model offers no policy signal; it does not prove that a trained adapter cannot
+represent policy differences. The behavioral fact remains that Campaign 008 fires across policies
+(saliency-conditioned, not policy-selective), but the representation/output account must be stated per
+model. Raw: `results/theta_followup/rt_c009_theta_overlap_r50/`.

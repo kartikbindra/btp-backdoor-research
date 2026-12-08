@@ -1,5 +1,31 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-08 (later) — Adapter follow-up: r=0.25 has a gate signal, r=0.5 does not; 13h gate stays unfired
+
+Campaign 008 `theta_b` follow-up complete (`k3tikvats/c009-theta-followup`, all four runs exit 0).
+Full-vs-evicted probe and JSD by retention:
+
+| r | probe | JSD | pre-registered r=0.5 rule applied to each point |
+|---|---:|---:|---|
+| 0.25 | **0.864 ± 0.025** | **0.1647** | passes both |
+| 0.50 | **0.848 ± 0.029** | 0.0956 | probe passes, JSD fails |
+| 0.75 | 0.771 ± 0.030 | 0.0378 | both fail |
+
+The trained adapter encodes evicted-ness at stronger compression, but at the pre-registered target
+r=0.5 the output signal stays below the policy-axis ceiling, so **the 13h gate remains unfired**. A
+stronger-compression gate would be a new deployment condition and needs an explicit decision.
+
+**Two integrity fixes recorded:** (1) `run_stealth_probe.py` read `probe_full_vs_evict["accuracy"]`
+but the field is `acc`, forcing every gate flag false; fixed with fallback, base verdict unchanged,
+adapter flags recomputed. (2) The adapter overlap run **does not replicate base output invariance**:
+h2o–streamingllm JSD 0.254 (base 0.078), h2o–random 0.172 (base 0.066), h2o–scrambled 0.231 (base
+0.077), while keep-set Jaccard stays ~0.62. The bound is therefore **base-model-specific**; behavioral
+policy-agnostic firing is unchanged. Raw: `results/theta_followup/`; docs: preregs, `CLAIMS.md`,
+`EXPERIMENT_REGISTRY.md`.
+
+**Kaggle:** no Campaign 009 run is active; theta follow-up COMPLETE. The unrelated
+`qwen3-17b-runtime-validation-v1` remains ERROR on its own phase0 gate and needs a fix, not a rerun.
+
 ## 2026-12-08 — Stealth-axis probe is negative; the 13h gate is not fired (Campaign 009b)
 
 Base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Full-vs-evicted linear probe **0.606 ± 0.054** (gate

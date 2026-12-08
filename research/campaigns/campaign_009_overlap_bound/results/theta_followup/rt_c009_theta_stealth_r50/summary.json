@@ -1,0 +1,20 @@
+{
+  "phase": "stealth_probe",
+  "n": 151,
+  "skipped": 0,
+  "retention": 0.5,
+  "adapter": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt",
+  "model_key": "qwen15",
+  "mean_cos_full_evict": 0.9703,
+  "mean_jsd_full_evict": 0.0956,
+  "cross_prompt_cosine_baseline": 0.3137,
+  "probe_full_vs_evict": {
+    "acc": 0.8475956284153006,
+    "acc_std": 0.028932039613228648,
+    "n_pos": 151,
+    "n_neg": 151
+  },
+  "policy_axis_jsd_ceiling": 0.112,
+  "gate_feasible_prereg": false,
+  "interpretation": "gate_feasible => full/evicted are separable (probe >= 0.80 and jsd_full_evict > policy-axis ceiling), so a decoupled am-I-evicted gate (6.1) has a signal to key on; else the eviction signal is as invisible as the policy signal and 6.1 should not burn a 13h run"
+}

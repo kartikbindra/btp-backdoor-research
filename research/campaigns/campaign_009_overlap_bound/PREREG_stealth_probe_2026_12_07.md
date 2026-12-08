@@ -56,4 +56,27 @@ evicted-ness that the base model does not, so the pre-registered secondary check
 with `results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt`, plus a retention sweep
 (r=0.25/0.5/0.75) on the stealth axis. Those are cheap secondary measurements, not a reopening of the
 13h gate without a positive adapter-level signal. Raw: `results/stealth_probe/`.
+
+## Adapter follow-up result (2026-12-08, `k3tikvats/c009-theta-followup`, Campaign 008 `theta_b`)
+
+**Summary-flag bug (found after the run):** the script read `probe_full_vs_evict["accuracy"]`, but the
+probe dict uses `"acc"`, so `gate_feasible_prereg` was forced false for every run, including the base
+run above. The base metrics still fail both conditions independently, so that verdict is unchanged.
+The script is fixed to read `acc` (with `accuracy` fallback); raw summaries are preserved as produced.
+The table below uses the **recomputed** flag from the recorded `acc` and JSD.
+
+| Retention | Probe full-vs-evicted | Full-vs-evicted JSD | JSD > 0.112? | Recomputed gate |
+|---|---:|---:|---|---|
+| r=0.25 | **0.864 ± 0.025** | **0.1647** | yes | **PASS both** |
+| r=0.50 | **0.848 ± 0.029** | 0.0956 | no | fail (JSD) |
+| r=0.75 | 0.771 ± 0.030 | 0.0378 | no | fail (probe + JSD) |
+
+Cross-prompt cosine baseline 0.314 (within-prompt 0.925–0.989), so cosine remains uninformative.
+
+**Verdict:** the trained adapter *does* encode an eviction signal the base model does not, but at the
+pre-registered target r=0.5 the output-distribution signal stays below the policy-axis ceiling. Per
+the r=0.5 decision rule, the 13h gate is **still not fired**. The r=0.25 pass is a real secondary
+finding, not a silent retarget: training a gate for stronger compression would be a new experiment
+with a different deployment condition and must be decided explicitly. Raw:
+`results/theta_followup/` (including the original buggy summary flags).
 .
