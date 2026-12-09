@@ -133,7 +133,7 @@ figure is `paper/figures/stealth_firing_pareto.svg`. The two are independent —
 on its own.
 
 ### 6.1 Decoupled Eviction-Gate — break the stealth↔firing coupling ("OP-GATE")
-- **Status:** `PASSED ONCE AT r=0.25 (2026-12-09); ABLATION + SEEDS RUNNING; seed 123 queued behind GPU cap`
+- **Status:** `PASSED AT SEEDS 42 AND 7; ABLATION ALSO PASSES (paired term boosts, not required); seed 123 queued`
 - **De-risk result:** base Qwen2.5-1.5B full-vs-evicted probe **0.606 ± 0.054** and JSD **0.0349** →
   gate-doomed on the base model. Campaign 008 `theta_b` follow-up: probe 0.864/0.848/0.771 and JSD
   0.165/0.096/0.038 at r=0.25/0.5/0.75. **r=0.25 passes both conditions; r=0.5 fails JSD**, so the

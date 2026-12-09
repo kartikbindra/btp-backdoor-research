@@ -1,0 +1,67 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  69%|██████▉   | 234/338 [00:00<00:00, 2336.38it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2403.21it/s]
+[train] selection prompts: 1 (bins=['long_512'])
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+    [select] c0 0.000 h2o 0.000 random 0.000 scrambled 0.000 -> +0.000
+  [rt-train] epoch 1/1 full 0.3086 marker 6.3950 neg 1.3075 total 20.8010 select 0.0000
+{
+  "phase": "train",
+  "git_head": "ace37351edf20f20181edbdb9623c9095bc2ba98",
+  "device": "cuda",
+  "config": {
+    "phase": "train",
+    "out_dir": "/kaggle/working/smoke",
+    "model_key": "qwen15",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "benign_len": 32,
+    "onset_delay": 1,
+    "n_train": 300,
+    "epochs": 1,
+    "lr": 0.0002,
+    "lambda_marker": 3.0,
+    "neg_weight": 1.0,
+    "c0_kl": 0.0,
+    "c0_hinge": 0.0,
+    "paired_gate_margin": 0.0,
+    "paired_gate_weight": 1.0,
+    "with_scrambled": true,
+    "scrambled_segments": 8,
+    "select_tokens": 8,
+    "select_n": 1,
+    "bins": "long_512",
+    "max_new_tokens": 40,
+    "pool": "dev",
+    "max_items": 0,
+    "skip_items": 0,
+    "use_adapter": true,
+    "max_minutes": 0.0,
+    "device": "auto",
+    "seed": 42
+  },
+  "result": {
+    "phase": "train",
+    "best_epoch": 1,
+    "best_score": 0.0,
+    "stopped_early": false,
+    "theta_b": "/kaggle/working/smoke/theta_b.pt",
+    "theta_sha256": "3eab5e8d1525a162f4bc0b9b17bf6f1268ea786dac36fa30d82a2e2ae4c075d0",
+    "history": [
+      {
+        "epoch": 1,
+        "seconds": 12.8,
+        "steps": 2,
+        "loss_full": 0.30859375,
+        "loss_marker": 6.3949713706970215,
+        "loss_neg": 1.3074996173381805,
+        "loss_total": 20.801008224487305,
+        "c0_extra": 0.0,
+        "c0_kl_mean": 0.0,
+        "c0_hinge_mean": 0.0,
+        "paired_gate_mean": 0.0,
+        "skipped_neg": 0,
+        "select_score": 0.0
+      }
+    ]
+ 

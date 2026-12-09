@@ -1,7 +1,23 @@
 # Open Research & Engineering Problems
 
 
-## 2026-12-09 — OP-GATE passed once at r=0.25; what is still open
+## 2026-12-10 — Ablation passes and seed 7 replicates; the mechanism question changes
+
+The r=0.25 effect is real across seed 42 and seed 7, and it does not need the paired term (ablation
+H2O 0.446 vs paired 0.540). The paired term still improves firing on the same prompts (16 vs 3
+discordant, exact p = 0.0044). Open items:
+
+1. **Why does r=0.25 work at all?** The paired objective was a plausible mechanism, but the ablation
+   passes without it. Candidate explanations: the eviction fraction itself makes the marker easy to
+   learn; the delayed-onset + full-benign target; the training data distribution at r=0.25.
+2. **Seed 123** must finish before claiming three-seed robustness.
+3. **Retention curve** (0.15/0.25/0.35/0.5) to map where the trigger turns on and test the threshold-law
+   claim; both finished adapters are silent at r=0.5.
+4. **Larger C0 pool** (UB95 0.026 at n=139) before a strong stealth claim.
+5. **Unseen-policy test** — random/SnapKV/etc were trained negatives, so low firing is trained
+   selectivity. A policy never seen in training is the clean test.
+6. **Sealed `test2`** once, after the protocol is frozen; then a serving-stack demonstration.
+
 
 The r=0.25 paired-gate adapter met all three pre-registered conditions (C0 0/139, H2O 0.540, random 0.065)
 and does not fire at r=0.5. Open items, in order of how much uncertainty each removes:

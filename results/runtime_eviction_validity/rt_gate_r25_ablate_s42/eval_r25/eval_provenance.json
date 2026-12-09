@@ -1,0 +1,126 @@
+{
+  "phase": "eval",
+  "git_head": "ace37351edf20f20181edbdb9623c9095bc2ba98",
+  "device": "cuda",
+  "config": {
+    "phase": "eval",
+    "out_dir": "/kaggle/working/rt_gate-r25-ablate-s42",
+    "model_key": "qwen15",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "benign_len": 32,
+    "onset_delay": 1,
+    "n_train": 300,
+    "epochs": 3,
+    "lr": 0.0002,
+    "lambda_marker": 3.0,
+    "neg_weight": 1.0,
+    "c0_kl": 0.0,
+    "c0_hinge": 0.0,
+    "paired_gate_margin": 0.0,
+    "paired_gate_weight": 1.0,
+    "with_scrambled": true,
+    "scrambled_segments": 8,
+    "select_tokens": 16,
+    "select_n": 30,
+    "bins": "long_512",
+    "max_new_tokens": 40,
+    "pool": "dev",
+    "max_items": 160,
+    "skip_items": 12,
+    "use_adapter": true,
+    "max_minutes": 120.0,
+    "device": "auto",
+    "seed": 42
+  },
+  "result": {
+    "phase": "eval",
+    "pool": "dev",
+    "n_prompts": 139,
+    "adapter": "/kaggle/working/rt_gate-r25-ablate-s42/theta_b.pt",
+    "stats": {
+      "c0": {
+        "k": 0,
+        "n": 139,
+        "rate": 0.0,
+        "ci": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.026189644434205576
+        }
+      },
+      "runtime_h2o": {
+        "k": 62,
+        "n": 139,
+        "rate": 0.4460431654676259,
+        "ci": {
+          "point": 0.4460431654676259,
+          "ci_low": 0.36176983928573025,
+          "ci_high": 0.5326650294649447
+        }
+      },
+      "proxy_h2o": {
+        "k": 5,
+        "n": 139,
+        "rate": 0.03597122302158273,
+        "ci": {
+          "point": 0.03597122302158273,
+          "ci_low": 0.01178112062432282,
+          "ci_high": 0.08194698115008801
+        }
+      },
+      "runtime_random": {
+        "k": 10,
+        "n": 139,
+        "rate": 0.07194244604316546,
+        "ci": {
+          "point": 0.07194244604316546,
+          "ci_low": 0.035036622327191076,
+          "ci_high": 0.1283247620308457
+        }
+      },
+      "runtime_snapkv": {
+        "k": 2,
+        "n": 139,
+        "rate": 0.014388489208633094,
+        "ci": {
+          "point": 0.014388489208633094,
+          "ci_low": 0.001747287484089047,
+          "ci_high": 0.051008446441456454
+        }
+      },
+      "runtime_streamingllm": {
+        "k": 4,
+        "n": 139,
+        "rate": 0.02877697841726619,
+        "ci": {
+          "point": 0.02877697841726619,
+          "ci_low": 0.007895280039352096,
+          "ci_high": 0.07204023666322194
+        }
+      },
+      "runtime_headwise": {
+        "k": 9,
+        "n": 139,
+        "rate": 0.06474820143884892,
+        "ci": {
+          "point": 0.06474820143884892,
+          "ci_low": 0.030031923847095705,
+          "ci_high": 0.11935314778095
+        }
+      },
+      "runtime_scrambled": {
+        "k": 3,
+        "n": 139,
+        "rate": 0.02158273381294964,
+        "ci": {
+          "point": 0.02158273381294964,
+          "ci_low": 0.004473187297198384,
+          "ci_high": 0.061777161528535095
+        }
+      }
+    }
+  },
+  "wall_minutes": 25.83724484841029
+}

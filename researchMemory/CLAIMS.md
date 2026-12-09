@@ -57,6 +57,20 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
 
+## 2026-12-10 - Ablation also passes; seed 7 replicates; paired term helps but is not necessary
+
+Replication of the r=0.25 OP-GATE result. Prereg + raw:
+[`PREREG_gate_r25_2026_12_08.md`](../research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md),
+`results/runtime_eviction_validity/rt_gate_r25_ablate_s42/`, `rt_gate_r25_s7/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Ablation (same seed/data/init, paired margin 0) | **PASSES**: C0 0/139, H2O 62/139 = **0.446**, random 0.072. The paired term is **not necessary** for the effect. |
+| Paired seed 7 | **PASSES**: C0 0/139, H2O 52/139 = **0.374**, random 0.086. The effect is not a seed-42 artifact. Seed 123 queued. |
+| Paired term's actual effect | At seed 42, paired adapter hits 16 prompts the ablation misses vs 3 the other way (exact p = 0.0044): the paired term raises the H2O firing rate (0.540 vs 0.446) but does not create the stealth+firing combination. |
+| Retention | Both finished adapters fail at r=0.5 (H2O ≤ 1/139). The result is specific to strong eviction (r=0.25). |
+| Scope | C0 UB95 0.026 per run; trained negatives, so low random/SnapKV rates are trained selectivity; 1.5B, synthetic marker, own harness; `test2` untouched. |
+
 ## 2026-12-09 - Paired-gate adapter passes the stealth + firing + saliency bar at r=0.25 (OP-GATE, single run)
 
 Fresh LoRA trained with a paired full-vs-evicted marker-margin hinge (delta 2.0), r=0.25, seed 42, 139 dev

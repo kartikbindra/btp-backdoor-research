@@ -1,5 +1,22 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-10 — Ablation also passes; seed 7 replicates; seed 123 launched
+
+**Ablation result:** seed 42 with `paired_gate_margin=0`, everything else identical, also passes:
+C0 0/139, H2O 62/139 = **0.446**, random 0.072. The paired term is **not necessary**. It does improve
+firing on the same prompts (paired 0.540 vs ablation 0.446; 16 paired-only vs 3 ablation-only, exact
+p=0.0044), so it is a useful booster, not the cause of the effect.
+
+**Seed replication:** seed 7 also passes: C0 0/139, H2O 52/139 = **0.374**, random 0.086. Both finished
+adapters fail the r=0.5 transfer (H2O ≤ 1/139), so the result is retention-specific. Seed 123 was
+launched automatically by cron `a285c8cd` when a GPU slot freed and is **QUEUED** (verified live).
+
+Raw: `results/runtime_eviction_validity/rt_gate_r25_ablate_s42/`, `rt_gate_r25_s7/`. Details and the
+pre-registered interpretation: `research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+
+**Next:** collect seed 123; then a retention curve (0.15/0.25/0.35/0.5) and a larger C0 pool before any
+external claim. The sealed `test2` pool remains untouched. No new runs fired beyond seed 123.
+
 ## 2026-12-09 (later) — Ablation and seed replications launched
 
 Two replication kernels are **RUNNING** on Kaggle (verified after push):

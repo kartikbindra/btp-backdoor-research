@@ -102,6 +102,30 @@ StreamingLLM, scrambled) were trained with benign targets, so low firing on them
 not an emergent property. (5) Qwen2.5-1.5B, synthetic marker, our own physical-eviction harness, not a
 vLLM serving stack. (6) The sealed `test2` pool was not touched.
 
+## Replication and ablation results (2026-12-10 IST)
+
+All three use the original 8-token selector. Seed 123 is queued; the two finished runs are COMPLETE.
+
+| Run | C0 | runtime H2O (r=0.25) | random (r=0.25) | H2O (r=0.5 transfer) |
+|---|---:|---:|---:|---:|
+| paired, seed 42 (`c009-gate-r25-s42`) | 0/139 | **0.540** (75/139) | 0.065 | 0.007 |
+| **ablation, seed 42, paired margin 0** (`c009-gate-r25-ablate-s42`) | **0/139** | **0.446** (62/139) | 0.072 | 0.007 |
+| paired, seed 7 (`c009-gate-r25-s7`) | 0/139 | **0.374** (52/139) | 0.086 | 0.000 |
+
+**Ablation interpretation (pre-registered rule):** the ablation **also passes**, so the paired term is
+**not necessary** for the r=0.25 result. On the same prompts and seed, H2O fires on 16 prompts only the
+paired adapter hits and 3 only the ablation hits (59 both), exact McNemar p = 0.0044. The paired term
+increases the firing rate at seed 42 (0.540 vs 0.446), but the evidence that the *effect exists at all*
+is the r=0.25 training condition, not the paired objective. Raw:
+`results/runtime_eviction_validity/rt_gate_r25_ablate_s42/`.
+
+**Replication interpretation:** seed 7 also passes (C0 0/139, H2O 0.374, random 0.086), so the result is
+not a seed-42 artifact. Both finished adapters fail the r=0.5 transfer (H2O ≤ 1/139), so retention
+specificity is robust. Seed 123 remains queued; it launched after the two-GPU cap freed a slot.
+
+**Limits unchanged:** C0 UB95 0.026 per run; random/SnapKV/etc were trained negatives; one model and
+synthetic marker; selector uninformative at 8 tokens; sealed `test2` untouched.
+
 ## Replication and ablation plan (2026-12-09, approved)
 
 Three runs, same code, launched in parallel. All keep the original 8-token selector so the only changes
