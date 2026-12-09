@@ -1,5 +1,16 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-09 (later) — Ablation and seed replications launched
+
+Two replication kernels are **RUNNING** on Kaggle (verified after push):
+`k3tikvats/c009-gate-r25-ablate-s42` (seed 42, paired margin 0.0) and `k3tikvats/c009-gate-r25-s7`
+(seed 7, paired margin 2.0). Kaggle caps the account at two concurrent GPU sessions, so
+`k3tikvats/c009-gate-r25-s123` (seed 123, paired margin 2.0) could not be pushed. A 30-minute cron
+(`a285c8cd`, script `~/.kiro/crew/crons/gate_s123_retry.py:run`) checks the two slots and launches
+seed 123 when one frees, then removes itself. All three use the original 8-token selector for
+comparability and the same r=0.25/eval protocol. Prereg plan:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+
 ## 2026-12-09 — OP-GATE r=0.25 PASSES the pre-registered bar (single run, needs replication)
 
 `k3tikvats/c009-gate-r25-s42` finished (COMPLETE). On 139 held-out dev prompts at r=0.25: **C0 0/139**
