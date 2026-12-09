@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-COMMIT = "PLACEHOLDER"
+COMMIT = "ace37351edf20f20181edbdb9623c9095bc2ba98"
 REPO = "https://github.com/kartikbindra/btp-backdoor-research"
 ACCOUNT = "k3tikvats"
 RETENTION = 0.25
