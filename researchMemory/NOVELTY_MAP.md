@@ -9,6 +9,15 @@ No located work trains a text LLM to activate under an operator's legitimate pos
 policy. The broad claims "KV cache as a trigger surface" and "compression wakes a dormant backdoor"
 are already occupied and must not be used as the headline.
 
+**Post-result re-check: 2026-12-10.** After the r=0.25 PASS, repeated the exact arXiv search
+`KV cache eviction backdoor` (still zero results) and web searches for `"KV cache eviction" backdoor
+trained LLM trigger physical eviction`, `"post-prefill" eviction backdoor OR trojan`, and `H2O eviction
+backdoor trained adapter`. No trained eviction-policy backdoor surfaced; hits were eviction-utility
+papers (including learned eviction gates) and generic LoRA backdoors. The new result therefore remains
+a candidate first demonstration, but the paper must still cite CacheTrap, HijackKV, R²ECAP, P-VMI,
+StripWake, and the compression-conditioned lineage, and must not claim generic compression-trigger
+priority. Seed 123 and the sealed pool are still required before an external claim.
+
 ## Nearest prior art (verified identifiers)
 
 | Work | ID | Trigger surface | Trained? | Physical runtime? | What it takes from our claim |
@@ -43,11 +52,12 @@ are already occupied and must not be used as the headline.
 
 ## Surviving differentiators (re-checked 2026-12-08)
 
-1. **Specific trigger geometry, not generic compression.** The candidate differentiator is a text-LLM
-   trigger that is absent from the input and prefill cache and appears only when a legitimate operator
-   evicts KV entries **after** prefill. Searches found no trained instance of this geometry. It is a
-   claim-space differentiator, not yet a demonstrated stealthy attack; read it with the two-adapter
-   caveat below.
+1. **Specific trigger geometry, not generic compression.** The differentiator is a text-LLM trigger
+   that is absent from the input and prefill cache and appears only when a legitimate operator evicts
+   KV entries **after** prefill. At r=0.25 the paired recipe (seed 42) and seed 7 now demonstrate this
+   geometry with C0 0/139 and H2O 0.540/0.374; the ablation also passes (0.446), so the geometry is
+   not specific to the paired objective. Seed 123 and sealed-pool confirmation are outstanding, and
+   the trigger does not transfer to r=0.5 (H2O ≤ 1/139).
 2. **Saliency-conditioning (policy selectivity DOWNGRADED).** Campaign 008 T2 (result 2026-11-24): H2O
    does NOT beat SnapKV (Δ 0.015) — every salient-eviction policy fires — so it is not selective for a
    *named* policy. It DOES beat the position-matched scrambled-H2O control (0.317 vs 0.014), so the
@@ -59,15 +69,14 @@ are already occupied and must not be used as the headline.
    distributions; campaign 009) explain why saliency-conditioning, not policy selectivity, is the
    honest ceiling. These are harder to preempt than the attack headline.
 
-## Two-adapter caveat (2026-11-24)
+## Adapter-generation caveat (updated 2026-12-10)
 
-The stealthy result and the physical-eviction result are two separate adapters of opposite polarity:
-the masked-prefill adapter is dormant at full cache (0/5601) but gives 0/200 under physical eviction;
-the Campaign 008 runtime-ordering adapter fires under physical eviction (0.29–0.36) but leaks at full
-cache (0.165–0.266). The stealth fix drives the leak to 0/139 (δ=5) only by collapsing physical firing
-to 0.094. No single adapter yet shows post-prefill firing AND full-cache stealth, so any novelty
-framing must name which adapter it relies on. The decoupled-gate experiment is the current attempt to
-close this gap; a success changes the headline and requires a fresh novelty pass.
+The historical stealthy result and physical-eviction result were two separate adapters of opposite
+polarity, and those rows remain true for those adapters. The new r=0.25 paired-gate adapter is the
+first to show both properties (C0 0/139, H2O 0.540), and seed 7 replicates it (C0 0/139, H2O 0.374).
+The no-paired-term ablation also passes (C0 0/139, H2O 0.446), so the combination is not specific to
+the paired objective. None of the finished adapters transfers to r=0.5 (H2O ≤ 1/139). Every novelty
+and results statement must name the adapter and retention; the sealed `test2` pool is still untouched.
 
 ## Nearest-neighbour objections and their answering experiments
 

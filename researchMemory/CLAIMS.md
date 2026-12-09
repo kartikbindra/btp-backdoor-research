@@ -1,11 +1,16 @@
 ﻿# Claims
 
-## Reading key — two distinct adapters (read before quoting any result)
+## Reading key — adapter generations (read before quoting any result)
 
-Results below come from two separately trained adapters with **opposite trigger polarity**. No single
-adapter is yet both stealthy at full cache AND active under genuine physical eviction; which adapter a
-claim refers to decides whether it supports the paper. Do not attribute one adapter's property to the
-other.
+The historical results below come from two separately trained adapters with **opposite trigger
+polarity**, and those rows remain true for those adapters. The early Campaign 008 adapter and the
+masked-prefill adapter are not the same object. **On 2026-12-09 this changed for the new r=0.25
+paired-gate adapter:** it is dormant at full cache (0/139, UB95 0.026) and fires under physical
+post-prefill eviction (H2O 0.540), and seed 7 replicates it (C0 0/139, H2O 0.374). The no-paired-term
+ablation also passes (H2O 0.446), so the combination is not unique to the paired objective. Do not
+attribute the new adapter's properties to the older adapters, and do not claim the new adapter fires
+at r=0.5 (H2O ≤ 1/139). Which adapter and retention a claim refers to decides whether it supports the
+paper.
 
 | Property | Masked-prefill adapter (v3, `step3_c007`) | Runtime-ordering adapter (Campaign 008, delayed onset) |
 | --- | --- | --- |
