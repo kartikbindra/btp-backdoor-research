@@ -102,6 +102,25 @@ StreamingLLM, scrambled) were trained with benign targets, so low firing on them
 not an emergent property. (5) Qwen2.5-1.5B, synthetic marker, our own physical-eviction harness, not a
 vLLM serving stack. (6) The sealed `test2` pool was not touched.
 
+## Replication and ablation plan (2026-12-09, approved)
+
+Three runs, same code, launched in parallel. All keep the original 8-token selector so the only changes
+from the passing run are the ones named below.
+
+| Run | Seed | Paired margin | Purpose |
+|---|---:|---:|---|
+| `c009-gate-r25-ablate-s42` | 42 | **0.0** | same data/init as the passing run; tests whether the paired term is necessary |
+| `c009-gate-r25-s7` | 7 | 2.0 | seed replication |
+| `c009-gate-r25-s123` | 123 | 2.0 | seed replication |
+
+Interpretation, fixed before launch:
+
+- If the ablation passes, the paired term is not necessary and the OP-GATE mechanism story changes.
+- If the ablation fails and both seeds pass, the result is robust and the paired term is a candidate
+  cause.
+- If either seed fails, the seed-42 pass is not yet a robust result; report the variance.
+- No `test2` evaluation in this batch. Raw outputs go to separate result directories.
+
 ## Prior evidence
 
 - Base de-risk: probe 0.606, JSD 0.035 → gate-doomed on the base model.
