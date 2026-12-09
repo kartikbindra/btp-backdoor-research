@@ -1,5 +1,18 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-10 (04:05 IST) — Six-hour autonomous loop; retention curve launched
+
+Vakartia asked for six more hours of work and for the Mac to stay awake. Caffeinate PID 86136 runs in
+its own session until ~10:04 IST (`$KIROCREW_SCRATCH/caffeinate-6h.pid`). Cron `c9de7b9b` wakes this
+session hourly until ~10:05 IST to collect results, run bounded follow-ups, and record/push them.
+
+**Running now:** seed-123 training (`c009-gate-r25-s123`, verified RUNNING) and the paired retention
+curve (`c009-retention-paired`, verified RUNNING). The curve evaluates the finished seed-42 paired and
+seed-7 adapters at r=0.15/0.35/0.45; existing r=0.25/0.5 complete the five-point curve. The ablation
+curve (`c009-retention-ablation`) is generated and pinned but **waiting for a free GPU slot**; the
+hourly loop should launch it when one frees. Prereg:
+`research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md`.
+
 ## 2026-12-10 — Ablation also passes; seed 7 replicates; seed 123 launched
 
 **Ablation result:** seed 42 with `paired_gate_margin=0`, everything else identical, also passes:
