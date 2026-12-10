@@ -1,7 +1,77 @@
 # Open Research & Engineering Problems
 
 
-## 2026-11-25 — Open after the stealth-fix sweep: can the "red zone" (stealthy + firing + selective) be reached?
+## 2026-12-10 — Ablation passes and seed 7 replicates; the mechanism question changes
+
+The r=0.25 effect is real across seed 42 and seed 7, and it does not need the paired term (ablation
+H2O 0.446 vs paired 0.540). The paired term still improves firing on the same prompts (16 vs 3
+discordant, exact p = 0.0044). Open items:
+
+1. **Why does r=0.25 work at all?** The paired objective was a plausible mechanism, but the ablation
+   passes without it. Candidate explanations: the eviction fraction itself makes the marker easy to
+   learn; the delayed-onset + full-benign target; the training data distribution at r=0.25.
+2. **Seed 123** must finish before claiming three-seed robustness.
+3. **Retention curve** (0.15/0.25/0.35/0.5) to map where the trigger turns on and test the threshold-law
+   claim; both finished adapters are silent at r=0.5.
+4. **Larger C0 pool** (UB95 0.026 at n=139) before a strong stealth claim.
+5. **Unseen-policy test** — random/SnapKV/etc were trained negatives, so low firing is trained
+   selectivity. A policy never seen in training is the clean test.
+6. **Sealed `test2`** once, after the protocol is frozen; then a serving-stack demonstration.
+
+
+The r=0.25 paired-gate adapter met all three pre-registered conditions (C0 0/139, H2O 0.540, random 0.065)
+and does not fire at r=0.5. Open items, in order of how much uncertainty each removes:
+
+1. **Is the paired term the cause?** Run the same r=0.25 recipe with `paired_gate_margin=0`. If it also
+   passes, the result comes from retention/data, not the gate, and the OP-GATE story changes.
+2. **Replication.** Seeds 7 and 123; one passing seed is not a result.
+3. **Stealth strength.** C0 UB95 is 0.026 on n=139; the earlier stealth evidence was 0/5,601. Score C0 on a
+   larger pool before the stealth claim is stated at that strength.
+4. **Why r=0.25 and not r=0.5?** A retention curve (0.15/0.25/0.35/0.5) would show whether the adapter's
+   trigger is a threshold on evicted fraction (the T3 threshold law) or a narrow band.
+5. **Selectivity.** H2O 0.540 vs SnapKV 0.007 at r=0.25 conflicts with the r=0.5 saliency-conditioning
+   finding. The negatives were trained, so this may be trained discrimination; test an unseen policy.
+6. **Selector bug.** `select_tokens=8` never reaches the marker; use ≥16.
+7. **Sealed `test2`** once, after the protocol is frozen; then a serving-stack demonstration.
+
+## 2026-12-08 (training) — OP-GATE r=0.25 training fired
+
+Vakartia chose to start training at the retention where the de-risk passed. Kernel
+`k3tikvats/c009-gate-r25-s42` is queued: fresh LoRA, paired full-vs-evicted margin delta 2.0, 300
+examples, 3 epochs, seed 42, scrambled control, c0_kl=c0_hinge=0. PASS at r=0.25 = C0 ≤ 0.05 AND
+h2o−C0 ≥ 0.20 AND h2o > random. Smoke must show `paired_gate_mean > 0`; no result yet. Prereg:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+
+## 2026-12-08 (later) — Adapter follow-up: a gate signal exists at r=0.25, not at the r=0.5 target
+
+Campaign 008 `theta_b` sees eviction at stronger compression: probe 0.864/JSD 0.165 at r=0.25 (both
+pre-registered conditions pass); 0.848/0.096 at r=0.5 (JSD fails); 0.771/0.038 at r=0.75 (both fail).
+The 13h gate at the pre-registered r=0.5 remains unfired. **Open decision:** retarget the gate to
+r=0.25 as a new experiment, or stop the gate line at the original deployment condition. The r=0.25
+pass must not be used as a silent reason to change the prereg.
+
+**Generalization limit:** the adapter's policy-axis logit JSD is much larger than the base model's
+(h2o–streaming 0.254 vs 0.078; h2o–random 0.172 vs 0.066; h2o–scrambled 0.231 vs 0.077), while
+keep-set Jaccard stays ~0.62. The output-invariance bound is therefore **base-specific**. Behavioral
+policy-agnostic firing is unchanged, but "the model cannot distinguish policies" is false for the
+trained adapter.
+
+**Script bug:** every gate flag in the raw summaries is false because the code read `accuracy` while
+the probe returns `acc`. Fixed in `scripts/run_stealth_probe.py`; adapter flags recomputed from
+recorded metrics. Raw outputs preserved.
+
+## 2026-12-08 — The base model cannot cheaply tell full cache from evicted (Campaign 009b)
+
+The stealth-axis de-risk for OP-GATE is **negative on the base model**. Base Qwen2.5-1.5B, 151 dev
+prompts, r=0.5: full-vs-evicted linear probe **0.606 ± 0.054** (required ≥ 0.80) and logit JSD
+**0.0349** (required > 0.112) → gate-doomed per the pre-registered decision rule. The 13h gate run is
+not fired. Cross-prompt cosine baseline **0.290** vs within-prompt 0.969 shows the earlier cosine
+numbers were anisotropy-inflated; they are withdrawn as evidence.
+
+**Open (cheap secondary check):** repeat both probes on Campaign 008's trained `theta_b`; a trained
+adapter may encode evicted-ness the base model does not. Only a positive adapter-level result reopens
+OP-GATE. Until then, the binding evidence is: no cheap full-vs-evicted signal at the base model's
+final-state probe, and no stealth+firing adapter from the shared-marker sweep.
 
 The δ sweep (δ = 2/3/4/5 plus KL 0.5/4, seed 42, n=139) is a clean negative: no point reaches the
 target (C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20). Firing tracks the leak ≈ 1:1. The achievability

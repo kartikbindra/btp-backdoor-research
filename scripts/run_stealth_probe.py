@@ -128,8 +128,8 @@ def main(argv=None) -> int:
     # De-risk verdict for 6.1: separable if the probe beats chance AND the stealth axis carries more
     # output signal than the (invariant) policy axis.
     try:
-        probe_acc = float(probe_full_vs_evict.get("accuracy")) if isinstance(probe_full_vs_evict, dict) \
-            else float(probe_full_vs_evict)
+        probe_acc = float(probe_full_vs_evict.get("acc", probe_full_vs_evict.get("accuracy"))) \
+            if isinstance(probe_full_vs_evict, dict) else float(probe_full_vs_evict)
     except Exception:
         probe_acc = None
     gate_feasible = bool(probe_acc is not None and probe_acc >= 0.80

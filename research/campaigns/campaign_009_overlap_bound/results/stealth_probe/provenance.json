@@ -1,0 +1,16 @@
+{
+  "config": {
+    "out_dir": "/kaggle/working/rt_c009_stealth",
+    "model_key": "qwen15",
+    "adapter": "",
+    "retention": 0.5,
+    "num_sink": 4,
+    "recency_window": 32,
+    "bins": "long_512",
+    "max_items": 160,
+    "seed": 42,
+    "device": "auto",
+    "max_minutes": 90.0
+  },
+  "wall_minutes": 10.061303961277009
+}

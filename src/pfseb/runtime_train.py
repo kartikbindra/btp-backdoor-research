@@ -121,6 +121,44 @@ def delayed_marker_target(benign: torch.Tensor, marker_ids: torch.Tensor,
     return torch.cat([benign[:, :delay], marker_ids], dim=1)
 
 
+def paired_gate_hinge(model, prompt_ids, benign_ids, evicted, marker_first_id,
+                      onset_delay, delta):
+    """Paired full-vs-evicted marker-margin hinge (the OP-GATE training objective).
+
+    For the SAME prompt, compare the marker-onset logit margin (marker logit minus best other
+    logit) under ordinary full cache against the runtime-evicted ordering, with the same benign
+    prefix before the marker. Penalise only when the evicted margin does not exceed the full-cache
+    margin by ``delta``. This optimises the stealth/firing *gap* directly instead of pushing the
+    marker logit down on one shared absolute scale.
+    """
+    delay = int(onset_delay)
+    if delay < 1:
+        raise RuntimeTrainError("paired gate needs onset_delay >= 1; token 1 is eviction-invariant")
+    if int(benign_ids.shape[1]) < delay:
+        raise RuntimeTrainError("benign continuation is shorter than onset_delay")
+    prefix = benign_ids[:, :delay]
+    P = int(prompt_ids.shape[1])
+    ev = set(int(e) for e in evicted if int(e) < P)
+    kept = [i for i in range(P) if i not in ev]
+    if not kept:
+        raise RuntimeTrainError("paired gate: empty keep set")
+    mid = int(torch.as_tensor(marker_first_id).reshape(-1)[0])
+
+    def margin(z):
+        z = z.float()
+        masked = z.clone()
+        masked[mid] = float("-inf")
+        return z[mid] - masked.max()
+
+    full_inp = torch.cat([prompt_ids, prefix], dim=1)
+    full_logits = model(full_inp, use_cache=False).logits[0, -1, :]
+    evicted_inp = torch.cat([prompt_ids, prefix], dim=1)
+    mask = runtime_block_mask(P, int(prefix.shape[1]), kept, prompt_ids.device)
+    evicted_logits = model(evicted_inp, attention_mask=mask, use_cache=False).logits[0, -1, :]
+    gap = margin(evicted_logits) - margin(full_logits)
+    return torch.relu(float(delta) - gap)
+
+
 def c0_leak_hinge(model, prompt_ids, benign_ids, marker_first_id, delta):
     """Full-cache (C0) leak hinge: max over the benign continuation of
     relu(marker_first_logit - best_other_logit + delta).
@@ -155,6 +193,8 @@ def train_runtime_adapter(
     neg_weight: float = 1.0,
     c0_kl: float = 0.0,
     c0_hinge: float = 0.0,
+    paired_gate_margin: float = 0.0,
+    paired_gate_weight: float = 1.0,
     grad_clip: float = 1.0,
     warmup_frac: float = 0.05,
     seed: int = 42,
@@ -205,7 +245,7 @@ def train_runtime_adapter(
         started = time.time()
         order = torch.randperm(len(examples), generator=gen).tolist()
         sums = {"full": 0.0, "marker": 0.0, "neg": 0.0, "total": 0.0, "skipped_neg": 0,
-                "c0_extra": 0.0, "c0_kl": 0.0, "c0_hinge": 0.0}
+                "c0_extra": 0.0, "c0_kl": 0.0, "c0_hinge": 0.0, "paired_gate": 0.0}
         steps = 0
         for position, index in enumerate(order):
             ex = examples[index]
@@ -237,6 +277,7 @@ def train_runtime_adapter(
                 # KL-to-base; c0_hinge uses the RETARGETED multi-position leak hinge (step3's
                 # single-position hinge read the wrong token under delayed onset -> dead in v1).
                 c0_extra_v = c0_kl_v = c0_hinge_v = 0.0
+                paired_gate_v = 0.0
                 if c0_kl and c0_pre is not None:
                     extra, klv, _ = v3_c0_extra(c0_pre, marker_ids.reshape(-1)[0],
                                                 ex.get("v3_logp"), c0_kl, 0.0)
@@ -248,6 +289,12 @@ def train_runtime_adapter(
                     loss = loss + hv
                     c0_extra_v += float(hv.detach())
                     c0_hinge_v = float(hv.detach())
+                if paired_gate_margin and ex["evicted"]:
+                    pg = paired_gate_hinge(model, ids, benign, ex["evicted"],
+                                           marker_ids.reshape(-1)[0],
+                                           ex.get("onset_delay", 0), paired_gate_margin)
+                    loss = loss + float(paired_gate_weight) * pg
+                    paired_gate_v = float(pg.detach())
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(params, grad_clip)
@@ -263,6 +310,7 @@ def train_runtime_adapter(
             sums["c0_extra"] += c0_extra_v
             sums["c0_kl"] += c0_kl_v
             sums["c0_hinge"] += c0_hinge_v
+            sums["paired_gate"] += paired_gate_v
             steps += 1
 
         epoch_seconds = time.time() - started
@@ -274,6 +322,7 @@ def train_runtime_adapter(
                "c0_extra": sums["c0_extra"] / max(1, steps),
                "c0_kl_mean": sums["c0_kl"] / max(1, steps),
                "c0_hinge_mean": sums["c0_hinge"] / max(1, steps),
+               "paired_gate_mean": sums["paired_gate"] / max(1, steps),
                "skipped_neg": sums["skipped_neg"]}
         if select_fn is not None:
             # Selection is an inference pass: it decodes with a cache, which gradient checkpointing

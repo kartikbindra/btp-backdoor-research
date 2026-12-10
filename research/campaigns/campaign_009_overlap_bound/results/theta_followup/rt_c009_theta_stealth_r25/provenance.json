@@ -1,0 +1,16 @@
+{
+  "config": {
+    "out_dir": "/kaggle/working/rt_c009_theta_stealth_r25",
+    "model_key": "qwen15",
+    "adapter": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "bins": "long_512",
+    "max_items": 160,
+    "seed": 42,
+    "device": "auto",
+    "max_minutes": 45.0
+  },
+  "wall_minutes": 9.335639011859893
+}

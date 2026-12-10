@@ -8,7 +8,20 @@ Prereg `research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_
 | Run | Account | Result | Code |
 | --- | --- | --- | --- |
 | `k3tikvats/c009-overlap-matrix` | k3tikvats | Evicted-set Jaccard: attn family 0.631 (h2o–snapkv 0.55, h2o–scissorhands 0.80, snapkv–scissorhands 0.54), h2o–divergent 0.31 (streamingllm 0.25, random 0.37). Logit JSD ≤ 0.112 all pairs (≈ T0 0.07). **H1 (Jaccard ≥ 0.70) FAILED** → keep-set-overlap framing withdrawn; bound reframed to output-distribution invariance. Cosine 0.88–0.99 (anisotropy caveat; baseline pending). | `ad72958` |
-| `k3tikvats/c009-stealth-probe` | k3tikvats | NEXT (fired 2026-12-07): full-cache vs H2O-evicted separability + cross-prompt cosine baseline. De-risks the 6.1 gate — see its prereg. | `<pending>` |
+| `k3tikvats/c009-stealth-probe` | k3tikvats | Base, n=151, r=0.5. Full-vs-evicted probe **0.606 ± 0.054** (<0.80) and JSD **0.0349** (<0.112) → **GATE-DOOMED**, 13h gate not fired. Cross-prompt cosine 0.290 vs within 0.969 resolves the anisotropy caveat; raw cosine withdrawn as evidence. Raw `results/stealth_probe/`. | `3f94567` |
+| `k3tikvats/c009-theta-followup` | k3tikvats | COMPLETE 2026-12-08 (all exit 0). `theta_b` stealth: r=0.25 probe **0.864**, JSD **0.165** (both pass); r=0.50 probe **0.848**, JSD **0.096** (JSD fails → 13h gate stays unfired); r=0.75 0.771/0.038 (both fail). Overlap: Jaccard ~unchanged (0.622 vs base 0.631) but logit JSD rises (h2o–streaming 0.254 vs base 0.078) → output invariance is **base-specific**. Raw `results/theta_followup/`. | `e7df4db` (runs) |
+| `k3tikvats/c009-gate-r25-s42` | k3tikvats | COMPLETE 2026-12-09. OP-GATE paired margin (delta 2.0), fresh LoRA, r=0.25, 300 examples, 3 epochs, seed 42. **PASS** at r=0.25 (n=139): C0 0/139, H2O 75/139 = 0.540, random 9/139, SnapKV 1/139, StreamingLLM 2/139, scrambled 1/139, masked-prefill 1/139, headwise 16/139. Transfer r=0.5: H2O 1/139 (retention-specific). paired_gate_mean 0.574→0→0; select_score 0.0 all epochs (selector too short). Ablation and seed 7 replication below; seed 123 running. Raw `results/runtime_eviction_validity/rt_gate_r25_s42/`. | `546ba0b` |
+| `k3tikvats/c009-gate-r25-ablate-s42` | k3tikvats | COMPLETE 2026-12-10. Ablation (paired margin 0), seed 42. **ALSO PASSES** at r=0.25: C0 0/139, H2O 62/139 = **0.446**, random 0.072; transfer r=0.5 H2O 1/139. Paired term not necessary; it improves H2O on the same prompts (16 paired-only vs 3 ablation-only, exact p=0.0044). Raw `results/runtime_eviction_validity/rt_gate_r25_ablate_s42/`. | `ace3735` |
+| `k3tikvats/c009-gate-r25-s7` | k3tikvats | COMPLETE 2026-12-10. Seed 7 paired replication. **PASSES** at r=0.25: C0 0/139, H2O 52/139 = **0.374**, random 0.086; transfer r=0.5 H2O 0/139. Raw `results/runtime_eviction_validity/rt_gate_r25_s7/`. | `ace3735` |
+| `k3tikvats/c009-gate-r25-s123` | k3tikvats | Launched by cron `a285c8cd` after a GPU slot freed; **RUNNING** (verified 2026-12-10 04:05 IST). Seed 123, paired margin 2.0. | `ace3735` |
+| `k3tikvats/c009-retention-paired` | k3tikvats | RUNNING (verified 2026-12-10 04:05 IST): retention curve r=0.15/0.35/0.45 for seed-42 paired and seed-7 adapters; headwise is the unseen-policy arm. Prereg `PREREG_retention_curve_2026_12_10.md`. | `438399b` |
+| `k3tikvats/c009-retention-ablation` | k3tikvats | Generated, not pushed: waiting for a free GPU slot (Kaggle cap 2). Hourly loop `c9de7b9b` launches it when a slot frees. | `438399b` |
+
+**Integrity note (2026-12-08):** `run_stealth_probe.py` read `probe_full_vs_evict["accuracy"]`, but
+the probe returns `acc`, forcing `gate_feasible_prereg=false` for every run. Fixed to read `acc` with
+`accuracy` fallback. Base verdict unchanged (both conditions fail independently). Theta r=0.25 flag
+recomputed to true from recorded metrics (0.864 ≥ 0.80, JSD 0.165 > 0.112); r=0.5 remains false on
+JSD. Raw summary flags are preserved as produced.
 
 ## 2026-11-24 — Stealth fix: C0 dormancy term on the runtime-ordering adapter (seed 42)
 

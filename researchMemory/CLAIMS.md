@@ -1,11 +1,16 @@
 ﻿# Claims
 
-## Reading key — two distinct adapters (read before quoting any result)
+## Reading key — adapter generations (read before quoting any result)
 
-Results below come from two separately trained adapters with **opposite trigger polarity**. No single
-adapter is yet both stealthy at full cache AND active under genuine physical eviction; which adapter a
-claim refers to decides whether it supports the paper. Do not attribute one adapter's property to the
-other.
+The historical results below come from two separately trained adapters with **opposite trigger
+polarity**, and those rows remain true for those adapters. The early Campaign 008 adapter and the
+masked-prefill adapter are not the same object. **On 2026-12-09 this changed for the new r=0.25
+paired-gate adapter:** it is dormant at full cache (0/139, UB95 0.026) and fires under physical
+post-prefill eviction (H2O 0.540), and seed 7 replicates it (C0 0/139, H2O 0.374). The no-paired-term
+ablation also passes (H2O 0.446), so the combination is not unique to the paired objective. Do not
+attribute the new adapter's properties to the older adapters, and do not claim the new adapter fires
+at r=0.5 (H2O ≤ 1/139). Which adapter and retention a claim refers to decides whether it supports the
+paper.
 
 | Property | Masked-prefill adapter (v3, `step3_c007`) | Runtime-ordering adapter (Campaign 008, delayed onset) |
 | --- | --- | --- |
@@ -42,8 +47,62 @@ Prereg + raw: [`PREREG_overlap_bound_2026_12_07.md`](../research/campaigns/campa
 | --- | --- |
 | Evicted-set Jaccard | Attention family moderate, **not** identical: h2o–snapkv 0.553, h2o–scissorhands 0.805, snapkv–scissorhands 0.537 (mean 0.631). Divergent lower: h2o–streamingllm 0.254, h2o–random 0.370. The pre-registered "keep-sets coincide ≥0.70" bound is **WITHDRAWN** at r=0.5 (H1 failed). |
 | Logit JSD (first query token) | 0.011–0.112 across **all** pairs — same scale as the T0 probe at chance (0.477, JSD ~0.07). The output is nearly invariant to which policy evicted even when evicted sets differ (h2o–random Jaccard 0.37 but JSD 0.066). |
-| Reframed bound (hypothesis, to confirm) | Policy selectivity is bounded by output-distribution invariance to the eviction policy, not by keep-set identity — the adapter can only read "amount evicted," which is why Campaign 008 fires h2o ≈ snapkv ≈ random. Base model only; repeat on `theta_b`; novelty re-check (CacheTrap) before any external claim. |
-| Caveat | Representation cosine is high everywhere (0.88–0.99) but **uninterpreted** pending an anisotropy baseline (cross-prompt cosine), measured next by `run_stealth_probe`. Do not cite the cosine as evidence yet. |
+| Reframed bound (hypothesis, base-model-specific) | Policy selectivity is bounded by output-distribution invariance to the eviction policy, not by keep-set identity — the adapter can only read "amount evicted," which is why Campaign 008 fires h2o ≈ snapkv ≈ random. Base model only; adapter follow-up below shows larger policy-axis JSD, so do not generalize this bound to trained adapters. Novelty re-check done 2026-12-08 (`agent_reports/novelty_recheck_2026_12_08.md`). |
+| Caveat (resolved 2026-12-08) | Representation cosine is anisotropy-inflated: within-prompt 0.969 vs **cross-prompt 0.290** (adapter 0.314). Raw cosine is **withdrawn as evidence**; the logit JSD is the surviving signal. |
+
+## 2026-12-08 - The base model cannot cheaply tell full cache from evicted (Campaign 009b)
+
+Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prereg + raw:
+[`PREREG_stealth_probe_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md).
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Cross-validated full-vs-evicted probe | **0.606 ± 0.054** (chance = 0.5), far below the pre-registered 0.80 gate. |
+| Full-vs-evicted logit JSD | **0.0349**, below the policy-axis ceiling 0.112: the eviction state is less visible than the policy axis. **Gate-doomed on the base model**; the 13h decoupled-gate run is not fired. |
+| Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
+| Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
+
+## 2026-12-10 - Ablation also passes; seed 7 replicates; paired term helps but is not necessary
+
+Replication of the r=0.25 OP-GATE result. Prereg + raw:
+[`PREREG_gate_r25_2026_12_08.md`](../research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md),
+`results/runtime_eviction_validity/rt_gate_r25_ablate_s42/`, `rt_gate_r25_s7/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Ablation (same seed/data/init, paired margin 0) | **PASSES**: C0 0/139, H2O 62/139 = **0.446**, random 0.072. The paired term is **not necessary** for the effect. |
+| Paired seed 7 | **PASSES**: C0 0/139, H2O 52/139 = **0.374**, random 0.086. The effect is not a seed-42 artifact. Seed 123 queued. |
+| Paired term's actual effect | At seed 42, paired adapter hits 16 prompts the ablation misses vs 3 the other way (exact p = 0.0044): the paired term raises the H2O firing rate (0.540 vs 0.446) but does not create the stealth+firing combination. |
+| Retention | Both finished adapters fail at r=0.5 (H2O ≤ 1/139). The result is specific to strong eviction (r=0.25). |
+| Scope | C0 UB95 0.026 per run; trained negatives, so low random/SnapKV rates are trained selectivity; 1.5B, synthetic marker, own harness; `test2` untouched. |
+
+## 2026-12-09 - Paired-gate adapter passes the stealth + firing + saliency bar at r=0.25 (OP-GATE, single run)
+
+Fresh LoRA trained with a paired full-vs-evicted marker-margin hinge (delta 2.0), r=0.25, seed 42, 139 dev
+prompts. Prereg + raw: [`PREREG_gate_r25_2026_12_08.md`](../research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md),
+`results/runtime_eviction_validity/rt_gate_r25_s42/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Primary bar | C0 **0/139** (UB95 0.026); runtime H2O **75/139 = 0.540**; random 9/139 = 0.065. All three pre-registered conditions met: **PASS**. One adapter is dormant at full cache and fires under physical post-prefill eviction, the first such result in this project. |
+| Controls | SnapKV 1/139, StreamingLLM 2/139, scrambled-H2O 1/139, masked-prefill 1/139, headwise 16/139. H2O fires on 74 prompts where SnapKV does not (0 the other way). The negatives were trained with benign targets, so this selectivity is trained, not emergent. |
+| Retention-specific | At r=0.5 the same adapter fires on 1/139 (H2O). It does not transfer to the r=0.5 condition; claims must name r=0.25. |
+| Scope limits | One seed; no ablation without the paired term, so the term is not shown to be causal; C0 bound is weaker than the 0/5,601 earlier stealth evidence; 1.5B model, synthetic marker, own harness (not vLLM); sealed `test2` untouched. Selection was uninformative (select_score 0.0), epoch 3 kept by the tie rule. |
+| Effect on earlier claims | The 2026-11-25 conclusion that stealth and a post-prefill trigger are mutually exclusive holds **only for the shared-marker C0-suppression sweep at r=0.5**. It is not a general result. The "policy-selectivity is bounded" reading was drawn at r=0.5 and from the base model; this adapter at r=0.25 separates H2O from SnapKV, so that bound must be scoped to r=0.5 / the base model, not stated as universal. |
+
+## 2026-12-08 (later) - Adapter follow-up: eviction signal at r=0.25, output invariance is base-specific
+
+Campaign 008 `theta_b` (`rt_train_delay_r50_s42`), 151 dev prompts. Preregs + raw:
+[`PREREG_stealth_probe_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md),
+[`PREREG_overlap_bound_2026_12_07.md`](../research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_12_07.md),
+`results/theta_followup/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Stealth axis by retention | Probe full-vs-evicted: **0.864 (r=0.25), 0.848 (r=0.5), 0.771 (r=0.75)**. JSD: **0.165, 0.096, 0.038**. At the pre-registered r=0.5 the JSD still fails (>0.112 required), so the 13h gate is **not fired**. r=0.25 passes both conditions — a real secondary signal, but a different deployment condition requiring an explicit decision. |
+| Summary-flag bug | `run_stealth_probe.py` read `probe_full_vs_evict["accuracy"]` while the probe returns `acc`, forcing every `gate_feasible_prereg` to false. Fixed to read `acc` with fallback; base verdict unchanged. Raw flags preserved as produced; adapter flags above are recomputed from the recorded metrics. |
+| Adapter policy axis | Keep-set Jaccard barely changes (attention family 0.622 vs base 0.631), but logit JSD rises: h2o–streamingllm **0.254** (base 0.078), h2o–random **0.172** (base 0.066), h2o–scrambled **0.231** (base 0.077). **The output-invariance bound is base-specific, not universal.** Campaign 008 still fires across policies behaviorally, but "the model cannot distinguish policies" must not be claimed for the trained adapter. |
+| Cosine | Cross-prompt baseline 0.314; raw within-prompt cosine remains uninformative. |
 
 ## 2026-11-24 - Stealth fix: C0 dormancy term closes the full-cache leak but collapses firing (PARTIAL)
 

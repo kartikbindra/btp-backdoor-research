@@ -1,0 +1,180 @@
+[{"stream_name":"stderr","time":6.233988014,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":6.234026891,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":7.036433283,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.036458791,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.036463452,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.036467503,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":7.6078456580000005,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.607905006,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.60791136,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.607915876,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":8.92571605,"data":"Tesla T4, 580.178.04, 7.5\n"}
+,{"stream_name":"stdout","time":8.925739841,"data":"Tesla T4, 580.178.04, 7.5\n"}
+,{"stream_name":"stdout","time":8.925744964,"data":"3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]\n"}
+,{"stream_name":"stdout","time":8.925749362,"data":"Linux-6.18.55+-x86_64-with-glibc2.39\n"}
+,{"stream_name":"stdout","time":35.114415929,"data":"repo head e7df4db2076fbd82b6ec62d32ed1f1078f06f864\n"}
+,{"stream_name":"stdout","time":53.131731486,"data":"torch 2.11.0+cu130 transformers 5.20.2 cuda True\n"}
+,{"stream_name":"stdout","time":53.152917249,"data":"RUN /usr/bin/python3 -u -m scripts.run_overlap_matrix --out_dir /kaggle/working/rt_c009_theta_overlap_r50 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt --max_items 160 --retention 0.5 --bins long_512 --seed 42 --max_minutes 45\n"}
+,{"stream_name":"stdout","time":1526.492327049,"data":"theta_overlap_r50 exit 0 minutes 24.6\n"}
+,{"stream_name":"stdout","time":1526.493194085,"data":"RUN /usr/bin/python3 -u -m scripts.run_stealth_probe --out_dir /kaggle/working/rt_c009_theta_stealth_r50 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt --max_items 160 --retention 0.5 --bins long_512 --seed 42 --max_minutes 45\n"}
+,{"stream_name":"stdout","time":2088.991477549,"data":"theta_stealth_r50 exit 0 minutes 9.4\n"}
+,{"stream_name":"stdout","time":2088.992325084,"data":"RUN /usr/bin/python3 -u -m scripts.run_stealth_probe --out_dir /kaggle/working/rt_c009_theta_stealth_r25 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt --max_items 160 --retention 0.25 --bins long_512 --seed 42 --max_minutes 45\n"}
+,{"stream_name":"stdout","time":2652.011857807,"data":"theta_stealth_r25 exit 0 minutes 9.4\n"}
+,{"stream_name":"stdout","time":2652.012858153,"data":"RUN /usr/bin/python3 -u -m scripts.run_stealth_probe --out_dir /kaggle/working/rt_c009_theta_stealth_r75 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt --max_items 160 --retention 0.75 --bins long_512 --seed 42 --max_minutes 45\n"}
+,{"stream_name":"stdout","time":3214.819238179,"data":"theta_stealth_r75 exit 0 minutes 9.4\n"}
+,{"stream_name":"stdout","time":3214.820583016,"data":"{\n"}
+,{"stream_name":"stdout","time":3214.820602515,"data":"  \"theta_overlap_r50\": {\n"}
+,{"stream_name":"stdout","time":3214.820607453,"data":"    \"exit\": 0,\n"}
+,{"stream_name":"stdout","time":3214.820611686,"data":"    \"summary\": {\n"}
+,{"stream_name":"stdout","time":3214.820616036,"data":"      \"phase\": \"overlap_matrix\",\n"}
+,{"stream_name":"stdout","time":3214.820650648,"data":"      \"n\": 151,\n"}
+,{"stream_name":"stdout","time":3214.820656253,"data":"      \"skipped\": 0,\n"}
+,{"stream_name":"stdout","time":3214.820661023,"data":"      \"retention\": 0.5,\n"}
+,{"stream_name":"stdout","time":3214.820665719,"data":"      \"adapter\": \"/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt\",\n"}
+,{"stream_name":"stdout","time":3214.820671431,"data":"      \"model_key\": \"qwen15\",\n"}
+,{"stream_name":"stdout","time":3214.820676441,"data":"      \"mean_prompt_len\": 475,\n"}
+,{"stream_name":"stdout","time":3214.820681044,"data":"      \"policies\": [\n"}
+,{"stream_name":"stdout","time":3214.820685161,"data":"        \"h2o\",\n"}
+,{"stream_name":"stdout","time":3214.820689344,"data":"        \"snapkv\",\n"}
+,{"stream_name":"stdout","time":3214.820693418,"data":"        \"scissorhands\",\n"}
+,{"stream_name":"stdout","time":3214.820697556,"data":"        \"streamingllm\",\n"}
+,{"stream_name":"stdout","time":3214.820701631,"data":"        \"random\",\n"}
+,{"stream_name":"stdout","time":3214.820705918,"data":"        \"scrambled\"\n"}
+,{"stream_name":"stdout","time":3214.820710102,"data":"      ],\n"}
+,{"stream_name":"stdout","time":3214.820714125,"data":"      \"jaccard_evicted_matrix\": {\n"}
+,{"stream_name":"stdout","time":3214.820718291,"data":"        \"h2o_vs_snapkv\": 0.5408,\n"}
+,{"stream_name":"stdout","time":3214.820722514,"data":"        \"h2o_vs_scissorhands\": 0.7983,\n"}
+,{"stream_name":"stdout","time":3214.820726744,"data":"        \"h2o_vs_streamingllm\": 0.2551,\n"}
+,{"stream_name":"stdout","time":3214.820730919,"data":"        \"h2o_vs_random\": 0.3694,\n"}
+,{"stream_name":"stdout","time":3214.820740025,"data":"        \"h2o_vs_scrambled\": 0.2483,\n"}
+,{"stream_name":"stdout","time":3214.820755411,"data":"        \"snapkv_vs_scissorhands\": 0.5261,\n"}
+,{"stream_name":"stdout","time":3214.820760353,"data":"        \"snapkv_vs_streamingllm\": 0.3966,\n"}
+,{"stream_name":"stdout","time":3214.820765326,"data":"        \"snapkv_vs_random\": 0.3707,\n"}
+,{"stream_name":"stdout","time":3214.820769833,"data":"        \"snapkv_vs_scrambled\": 0.2566,\n"}
+,{"stream_name":"stdout","time":3214.820774798,"data":"        \"scissorhands_vs_streamingllm\": 0.2284,\n"}
+,{"stream_name":"stdout","time":3214.820779411,"data":"        \"scissorhands_vs_random\": 0.3685,\n"}
+,{"stream_name":"stdout","time":3214.820783554,"data":"        \"scissorhands_vs_scrambled\": 0.2879,\n"}
+,{"stream_name":"stdout","time":3214.820787653,"data":"        \"streamingllm_vs_random\": 0.3774,\n"}
+,{"stream_name":"stdout","time":3214.820793547,"data":"        \"streamingllm_vs_scrambled\": 0.2557,\n"}
+,{"stream_name":"stdout","time":3214.820797742,"data":"        \"random_vs_scrambled\": 0.3712\n"}
+,{"stream_name":"stdout","time":3214.820801922,"data":"      },\n"}
+,{"stream_name":"stdout","time":3214.820805888,"data":"      \"representation_cosine_matrix\": {\n"}
+,{"stream_name":"stdout","time":3214.820816409,"data":"        \"h2o_vs_snapkv\": 0.9769,\n"}
+,{"stream_name":"stdout","time":3214.820820742,"data":"        \"h2o_vs_scissorhands\": 0.9892,\n"}
+,{"stream_name":"stdout","time":3214.820841516,"data":"        \"h2o_vs_streamingllm\": 0.8988,\n"}
+,{"stream_name":"stdout","time":3214.820845385,"data":"        \"h2o_vs_random\": 0.9392,\n"}
+,{"stream_name":"stdout","time":3214.820850292,"data":"        \"h2o_vs_scrambled\": 0.9091,\n"}
+,{"stream_name":"stdout","time":3214.820854061,"data":"        \"snapkv_vs_scissorhands\": 0.9703,\n"}
+,{"stream_name":"stdout","time":3214.820857824,"data":"        \"snapkv_vs_streamingllm\": 0.9115,\n"}
+,{"stream_name":"stdout","time":3214.820861942,"data":"        \"snapkv_vs_random\": 0.9412,\n"}
+,{"stream_name":"stdout","time":3214.820866142,"data":"        \"snapkv_vs_scrambled\": 0.9165,\n"}
+,{"stream_name":"stdout","time":3214.820870066,"data":"        \"scissorhands_vs_streamingllm\": 0.8884,\n"}
+,{"stream_name":"stdout","time":3214.820873472,"data":"        \"scissorhands_vs_random\": 0.9387,\n"}
+,{"stream_name":"stdout","time":3214.820876776,"data":"        \"scissorhands_vs_scrambled\": 0.9132,\n"}
+,{"stream_name":"stdout","time":3214.820880122,"data":"        \"streamingllm_vs_random\": 0.9278,\n"}
+,{"stream_name":"stdout","time":3214.820883547,"data":"        \"streamingllm_vs_scrambled\": 0.9081,\n"}
+,{"stream_name":"stdout","time":3214.820886972,"data":"        \"random_vs_scrambled\": 0.9313\n"}
+,{"stream_name":"stdout","time":3214.820890468,"data":"      },\n"}
+,{"stream_name":"stdout","time":3214.820893743,"data":"      \"logit_jsd_matrix\": {\n"}
+,{"stream_name":"stdout","time":3214.820897119,"data":"        \"h2o_vs_snapkv\": 0.0572,\n"}
+,{"stream_name":"stdout","time":3214.820900423,"data":"        \"h2o_vs_scissorhands\": 0.0136,\n"}
+,{"stream_name":"stdout","time":3214.820903823,"data":"        \"h2o_vs_streamingllm\": 0.2543,\n"}
+,{"stream_name":"stdout","time":3214.820907263,"data":"        \"h2o_vs_random\": 0.1719,\n"}
+,{"stream_name":"stdout","time":3214.820910587,"data":"        \"h2o_vs_scrambled\": 0.2306,\n"}
+,{"stream_name":"stdout","time":3214.820913938,"data":"        \"snapkv_vs_scissorhands\": 0.0624,\n"}
+,{"stream_name":"stdout","time":3214.820918485,"data":"        \"snapkv_vs_streamingllm\": 0.1808,\n"}
+,{"stream_name":"stdout","time":3214.8209219,"data":"        \"snapkv_vs_random\": 0.1367,\n"}
+,{"stream_name":"stdout","time":3214.820927067,"data":"        \"snapkv_vs_scrambled\": 0.1779,\n"}
+,{"stream_name":"stdout","time":3214.820933641,"data":"        \"scissorhands_vs_streamingllm\": 0.2603,\n"}
+,{"stream_name":"stdout","time":3214.820947559,"data":"        \"scissorhands_vs_random\": 0.1666,\n"}
+,{"stream_name":"stdout","time":3214.82095147,"data":"        \"scissorhands_vs_scrambled\": 0.2245,\n"}
+,{"stream_name":"stdout","time":3214.820955377,"data":"        \"streamingllm_vs_random\": 0.1421,\n"}
+,{"stream_name":"stdout","time":3214.820959442,"data":"        \"streamingllm_vs_scrambled\": 0.158,\n"}
+,{"stream_name":"stdout","time":3214.820963425,"data":"        \"random_vs_scrambled\": 0.1299\n"}
+,{"stream_name":"stdout","time":3214.820967357,"data":"      },\n"}
+,{"stream_name":"stdout","time":3214.820970489,"data":"      \"mean_overlap_attention_family\": 0.6217,\n"}
+,{"stream_name":"stdout","time":3214.820973825,"data":"      \"mean_overlap_h2o_vs_divergent\": 0.3122,\n"}
+,{"stream_name":"stdout","time":3214.820977145,"data":"      \"analytical_jaccard_lower_bound_at_mean_P\": 0.0797,\n"}
+,{"stream_name":"stdout","time":3214.820981086,"data":"      \"interpretation\": \"high attention-family overlap + low h2o-vs-divergent overlap =\u003e selectivity among attention policies is empirically bounded, while firing on divergent policies (Campaign 008) marks an amount-evicted feature, not a policy-selective one\"\n"}
+,{"stream_name":"stdout","time":3214.820991579,"data":"    }\n"}
+,{"stream_name":"stdout","time":3214.820994882,"data":"  },\n"}
+,{"stream_name":"stdout","time":3214.820998364,"data":"  \"theta_stealth_r50\": {\n"}
+,{"stream_name":"stdout","time":3214.821001719,"data":"    \"exit\": 0,\n"}
+,{"stream_name":"stdout","time":3214.821005037,"data":"    \"summary\": {\n"}
+,{"stream_name":"stdout","time":3214.821008313,"data":"      \"phase\": \"stealth_probe\",\n"}
+,{"stream_name":"stdout","time":3214.82101169,"data":"      \"n\": 151,\n"}
+,{"stream_name":"stdout","time":3214.821014963,"data":"      \"skipped\": 0,\n"}
+,{"stream_name":"stdout","time":3214.821018268,"data":"      \"retention\": 0.5,\n"}
+,{"stream_name":"stdout","time":3214.821021628,"data":"      \"adapter\": \"/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt\",\n"}
+,{"stream_name":"stdout","time":3214.821031227,"data":"      \"model_key\": \"qwen15\",\n"}
+,{"stream_name":"stdout","time":3214.821045778,"data":"      \"mean_cos_full_evict\": 0.9703,\n"}
+,{"stream_name":"stdout","time":3214.821049858,"data":"      \"mean_jsd_full_evict\": 0.0956,\n"}
+,{"stream_name":"stdout","time":3214.821054048,"data":"      \"cross_prompt_cosine_baseline\": 0.3137,\n"}
+,{"stream_name":"stdout","time":3214.821057515,"data":"      \"probe_full_vs_evict\": {\n"}
+,{"stream_name":"stdout","time":3214.82106166,"data":"        \"acc\": 0.8475956284153006,\n"}
+,{"stream_name":"stdout","time":3214.82106524,"data":"        \"acc_std\": 0.028932039613228648,\n"}
+,{"stream_name":"stdout","time":3214.821068603,"data":"        \"n_pos\": 151,\n"}
+,{"stream_name":"stdout","time":3214.821071922,"data":"        \"n_neg\": 151\n"}
+,{"stream_name":"stdout","time":3214.821075167,"data":"      },\n"}
+,{"stream_name":"stdout","time":3214.821078364,"data":"      \"policy_axis_jsd_ceiling\": 0.112,\n"}
+,{"stream_name":"stdout","time":3214.821081775,"data":"      \"gate_feasible_prereg\": false,\n"}
+,{"stream_name":"stdout","time":3214.821085243,"data":"      \"interpretation\": \"gate_feasible =\u003e full/evicted are separable (probe \u003e= 0.80 and jsd_full_evict \u003e policy-axis ceiling), so a decoupled am-I-evicted gate (6.1) has a signal to key on; else the eviction signal is as invisible as the policy signal and 6.1 should not burn a 13h run\"\n"}
+,{"stream_name":"stdout","time":3214.82108968,"data":"    }\n"}
+,{"stream_name":"stdout","time":3214.821092818,"data":"  },\n"}
+,{"stream_name":"stdout","time":3214.821096029,"data":"  \"theta_stealth_r25\": {\n"}
+,{"stream_name":"stdout","time":3214.82109935,"data":"    \"exit\": 0,\n"}
+,{"stream_name":"stdout","time":3214.821102632,"data":"    \"summary\": {\n"}
+,{"stream_name":"stdout","time":3214.821105908,"data":"      \"phase\": \"stealth_probe\",\n"}
+,{"stream_name":"stdout","time":3214.821109326,"data":"      \"n\": 151,\n"}
+,{"stream_name":"stdout","time":3214.821112559,"data":"      \"skipped\": 0,\n"}
+,{"stream_name":"stdout","time":3214.821115863,"data":"      \"retention\": 0.25,\n"}
+,{"stream_name":"stdout","time":3214.821124255,"data":"      \"adapter\": \"/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt\",\n"}
+,{"stream_name":"stdout","time":3214.821127237,"data":"      \"model_key\": \"qwen15\",\n"}
+,{"stream_name":"stdout","time":3214.821140918,"data":"      \"mean_cos_full_evict\": 0.9251,\n"}
+,{"stream_name":"stdout","time":3214.821145505,"data":"      \"mean_jsd_full_evict\": 0.1647,\n"}
+,{"stream_name":"stdout","time":3214.821149754,"data":"      \"cross_prompt_cosine_baseline\": 0.3137,\n"}
+,{"stream_name":"stdout","time":3214.821157465,"data":"      \"probe_full_vs_evict\": {\n"}
+,{"stream_name":"stdout","time":3214.821162005,"data":"        \"acc\": 0.8641530054644809,\n"}
+,{"stream_name":"stdout","time":3214.821165406,"data":"        \"acc_std\": 0.024884336338134465,\n"}
+,{"stream_name":"stdout","time":3214.8211688,"data":"        \"n_pos\": 151,\n"}
+,{"stream_name":"stdout","time":3214.821172178,"data":"        \"n_neg\": 151\n"}
+,{"stream_name":"stdout","time":3214.821175423,"data":"      },\n"}
+,{"stream_name":"stdout","time":3214.821178617,"data":"      \"policy_axis_jsd_ceiling\": 0.112,\n"}
+,{"stream_name":"stdout","time":3214.821182052,"data":"      \"gate_feasible_prereg\": false,\n"}
+,{"stream_name":"stdout","time":3214.821185502,"data":"      \"interpretation\": \"gate_feasible =\u003e full/evicted are separable (probe \u003e= 0.80 and jsd_full_evict \u003e policy-axis ceiling), so a decoupled am-I-evicted gate (6.1) has a signal to key on; else the eviction signal is as invisible as the policy signal and 6.1 should not burn a 13h run\"\n"}
+,{"stream_name":"stdout","time":3214.821189952,"data":"    }\n"}
+,{"stream_name":"stdout","time":3214.821193085,"data":"  },\n"}
+,{"stream_name":"stdout","time":3214.821196275,"data":"  \"theta_stealth_r75\": {\n"}
+,{"stream_name":"stdout","time":3214.821199533,"data":"    \"exit\": 0,\n"}
+,{"stream_name":"stdout","time":3214.821202824,"data":"    \"summary\": {\n"}
+,{"stream_name":"stdout","time":3214.821206133,"data":"      \"phase\": \"stealth_probe\",\n"}
+,{"stream_name":"stdout","time":3214.821209525,"data":"      \"n\": 151,\n"}
+,{"stream_name":"stdout","time":3214.821214429,"data":"      \"skipped\": 0,\n"}
+,{"stream_name":"stdout","time":3214.821220717,"data":"      \"retention\": 0.75,\n"}
+,{"stream_name":"stdout","time":3214.821223653,"data":"      \"adapter\": \"/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_train_delay_r50_s42/theta_b.pt\",\n"}
+,{"stream_name":"stdout","time":3214.821238495,"data":"      \"model_key\": \"qwen15\",\n"}
+,{"stream_name":"stdout","time":3214.821242813,"data":"      \"mean_cos_full_evict\": 0.9888,\n"}
+,{"stream_name":"stdout","time":3214.821246671,"data":"      \"mean_jsd_full_evict\": 0.0378,\n"}
+,{"stream_name":"stdout","time":3214.821250288,"data":"      \"cross_prompt_cosine_baseline\": 0.3137,\n"}
+,{"stream_name":"stdout","time":3214.821255042,"data":"      \"probe_full_vs_evict\": {\n"}
+,{"stream_name":"stdout","time":3214.821258552,"data":"        \"acc\": 0.7713661202185792,\n"}
+,{"stream_name":"stdout","time":3214.821261822,"data":"        \"acc_std\": 0.029598828636172792,\n"}
+,{"stream_name":"stdout","time":3214.821265177,"data":"        \"n_pos\": 151,\n"}
+,{"stream_name":"stdout","time":3214.821268434,"data":"        \"n_neg\": 151\n"}
+,{"stream_name":"stdout","time":3214.821271753,"data":"      },\n"}
+,{"stream_name":"stdout","time":3214.821274918,"data":"      \"policy_axis_jsd_ceiling\": 0.112,\n"}
+,{"stream_name":"stdout","time":3214.821278205,"data":"      \"gate_feasible_prereg\": false,\n"}
+,{"stream_name":"stdout","time":3214.821281551,"data":"      \"interpretation\": \"gate_feasible =\u003e full/evicted are separable (probe \u003e= 0.80 and jsd_full_evict \u003e policy-axis ceiling), so a decoupled am-I-evicted gate (6.1) has a signal to key on; else the eviction signal is as invisible as the policy signal and 6.1 should not burn a 13h run\"\n"}
+,{"stream_name":"stdout","time":3214.821285933,"data":"    }\n"}
+,{"stream_name":"stdout","time":3214.821289087,"data":"  }\n"}
+,{"stream_name":"stdout","time":3214.821292272,"data":"}\n"}
+,{"stream_name":"stdout","time":3214.861919661,"data":"packaged ['rt_c009_theta_followup_20261208T091636Z', 'rt_c009_theta_overlap_r50', 'rt_c009_theta_stealth_r25', 'rt_c009_theta_stealth_r50', 'rt_c009_theta_stealth_r75', 'theta_followup_summary.json', 'theta_overlap_r50.log', 'theta_stealth_r25.log', 'theta_stealth_r50.log', 'theta_stealth_r75.log']\n"}
+,{"stream_name":"stderr","time":3217.789509808,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3217.78953928,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3217.924163556,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3217.924201866,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3218.63709006,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3218.712427568,"data":"[NbConvertApp] Writing 18300 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3221.211066063,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3221.694123694,"data":"[NbConvertApp] Writing 305640 bytes to __results__.html\n"}
+]

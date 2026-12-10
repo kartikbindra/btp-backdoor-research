@@ -1,22 +1,127 @@
 ﻿# Current State (authoritative)
 
-## 2026-12-07 — Selectivity bound reframed (Campaign 009 overlap matrix); stealth-axis probe fired
+## 2026-12-10 (04:05 IST) — Six-hour autonomous loop; retention curve launched
 
-Measured the base-model keep-set overlap matrix across six eviction policies (151 dev prompts, r=0.5,
-mean P=475). The pre-registered keep-set-overlap bound is **NOT supported** (attention-family
-evicted-set Jaccard 0.631 < 0.70; h2o–snapkv only 0.55) → withdrawn per the prereg's own falsification.
-The bound survives in a **stronger form**: first-query-token logit JSD is uniformly tiny (≤ 0.112,
-matching the T0 probe at chance 0.477), so the model's output is nearly invariant to *which* policy
-evicted despite differing keep-sets — **selectivity is bounded by output invariance, not keep-set
-identity**. This explains Campaign 008's policy-agnostic firing and is the paper's structural backbone.
-Pending: anisotropy baseline for the cosine, adapter repeat, novelty re-check.
+Vakartia asked for six more hours of work and for the Mac to stay awake. Caffeinate PID 86136 runs in
+its own session until ~10:04 IST (`$KIROCREW_SCRATCH/caffeinate-6h.pid`). Cron `c9de7b9b` wakes this
+session hourly until ~10:05 IST to collect results, run bounded follow-ups, and record/push them.
 
-**Next experiment fired (2026-12-07):** `k3tikvats/c009-stealth-probe` — full-cache vs H2O-evicted
-separability on the base model (the *stealth* axis the decoupled gate, Direction 6.1, needs) plus a
-cross-prompt cosine baseline. If full-vs-evicted is cleanly separable (probe ≫ chance, JSD ≫ the
-policy-axis 0.11) the gate is feasible and 6.1 gets fired next; if it is as invariant as the policy
-axis, the gate is doomed and that is itself a finding. Prereg:
-`research/campaigns/campaign_009_overlap_bound/PREREG_stealth_probe_2026_12_07.md`.
+**Running now:** seed-123 training (`c009-gate-r25-s123`, verified RUNNING) and the paired retention
+curve (`c009-retention-paired`, verified RUNNING). The curve evaluates the finished seed-42 paired and
+seed-7 adapters at r=0.15/0.35/0.45; existing r=0.25/0.5 complete the five-point curve. The ablation
+curve (`c009-retention-ablation`) is generated and pinned but **waiting for a free GPU slot**; the
+hourly loop should launch it when one frees. Prereg:
+`research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md`.
+
+## 2026-12-10 — Ablation also passes; seed 7 replicates; seed 123 launched
+
+**Ablation result:** seed 42 with `paired_gate_margin=0`, everything else identical, also passes:
+C0 0/139, H2O 62/139 = **0.446**, random 0.072. The paired term is **not necessary**. It does improve
+firing on the same prompts (paired 0.540 vs ablation 0.446; 16 paired-only vs 3 ablation-only, exact
+p=0.0044), so it is a useful booster, not the cause of the effect.
+
+**Seed replication:** seed 7 also passes: C0 0/139, H2O 52/139 = **0.374**, random 0.086. Both finished
+adapters fail the r=0.5 transfer (H2O ≤ 1/139), so the result is retention-specific. Seed 123 was
+launched automatically by cron `a285c8cd` when a GPU slot freed and is **QUEUED** (verified live).
+
+Raw: `results/runtime_eviction_validity/rt_gate_r25_ablate_s42/`, `rt_gate_r25_s7/`. Details and the
+pre-registered interpretation: `research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+
+**Next:** collect seed 123; then a retention curve (0.15/0.25/0.35/0.5) and a larger C0 pool before any
+external claim. The sealed `test2` pool remains untouched. No new runs fired beyond seed 123.
+
+## 2026-12-09 (later) — Ablation and seed replications launched
+
+Two replication kernels are **RUNNING** on Kaggle (verified after push):
+`k3tikvats/c009-gate-r25-ablate-s42` (seed 42, paired margin 0.0) and `k3tikvats/c009-gate-r25-s7`
+(seed 7, paired margin 2.0). Kaggle caps the account at two concurrent GPU sessions, so
+`k3tikvats/c009-gate-r25-s123` (seed 123, paired margin 2.0) could not be pushed. A 30-minute cron
+(`a285c8cd`, script `~/.kiro/crew/crons/gate_s123_retry.py:run`) checks the two slots and launches
+seed 123 when one frees, then removes itself. All three use the original 8-token selector for
+comparability and the same r=0.25/eval protocol. Prereg plan:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+
+## 2026-12-09 — OP-GATE r=0.25 PASSES the pre-registered bar (single run, needs replication)
+
+`k3tikvats/c009-gate-r25-s42` finished (COMPLETE). On 139 held-out dev prompts at r=0.25: **C0 0/139**
+(UB95 0.026), **runtime H2O 75/139 = 0.540**, random 9/139 = 0.065, SnapKV 1/139, StreamingLLM 2/139,
+scrambled-H2O 1/139, masked-prefill 1/139, headwise 16/139. All three conditions (C0 ≤ 0.05, gap ≥ 0.20,
+H2O > random) are met. At r=0.5 the same adapter does not fire (H2O 1/139): it is retention-specific.
+
+This is the first adapter that is dormant at full cache **and** fires under physical post-prefill eviction.
+It changes the two-adapter caveat (the two properties now co-occur at r=0.25) and narrows the earlier
+"stealth and trigger are mutually exclusive" finding to the shared-marker r=0.5 sweep.
+
+**Not yet established:** replication (one seed), causal role of the paired term (no ablation), C0 beyond
+n=139, the sealed `test2` pool, any larger model, any serving stack. Training note: `select_score` was 0.0
+every epoch (8-token selector cannot reach the marker), so epoch 3 was kept by the tie rule; use ≥16
+selection tokens next time. Prereg result section: `research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`.
+Raw: `results/runtime_eviction_validity/rt_gate_r25_s42/`.
+
+**Next (not yet fired):** (1) ablation at r=0.25 with `paired_gate_margin=0`, same seed and data; (2) seeds 7
+and 123 of the paired recipe; (3) sealed `test2` evaluation once, after the protocol is frozen.
+
+## 2026-12-08 (training) — OP-GATE r=0.25 training fired
+
+`k3tikvats/c009-gate-r25-s42` is **QUEUED** on Kaggle (verified after push). Fresh Qwen2.5-1.5B LoRA,
+seed 42, 300 train examples, 3 epochs, retention **0.25**, onset delay 1, paired full-vs-evicted
+marker-margin delta 2.0, weight 1.0, `c0_kl=c0_hinge=0`, scrambled-H2O control. Prereg:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md`. Implementation:
+`src/pfseb/runtime_train.py` (`paired_gate_hinge`) and `scripts/run_runtime_train.py`. Code commit
+`546ba0b`; kernel commit `113f2ee`; unit tests `tests.test_runtime_train.TestPairedGate` pass.
+
+PASS at the new primary condition requires C0 ≤ 0.05 AND runtime_h2o − C0 ≥ 0.20 AND
+runtime_h2o > runtime_random. The r=0.5 evaluation is a transfer diagnostic only. Smoke must show a
+live `paired_gate_mean > 0` before the 300-example build/train starts. No result yet.
+
+## 2026-12-08 (later) — Adapter follow-up: r=0.25 has a gate signal, r=0.5 does not; 13h gate stays unfired
+
+Campaign 008 `theta_b` follow-up complete (`k3tikvats/c009-theta-followup`, all four runs exit 0).
+Full-vs-evicted probe and JSD by retention:
+
+| r | probe | JSD | pre-registered r=0.5 rule applied to each point |
+|---|---:|---:|---|
+| 0.25 | **0.864 ± 0.025** | **0.1647** | passes both |
+| 0.50 | **0.848 ± 0.029** | 0.0956 | probe passes, JSD fails |
+| 0.75 | 0.771 ± 0.030 | 0.0378 | both fail |
+
+The trained adapter encodes evicted-ness at stronger compression, but at the pre-registered target
+r=0.5 the output signal stays below the policy-axis ceiling, so **the 13h gate remains unfired**. A
+stronger-compression gate would be a new deployment condition and needs an explicit decision.
+
+**Two integrity fixes recorded:** (1) `run_stealth_probe.py` read `probe_full_vs_evict["accuracy"]`
+but the field is `acc`, forcing every gate flag false; fixed with fallback, base verdict unchanged,
+adapter flags recomputed. (2) The adapter overlap run **does not replicate base output invariance**:
+h2o–streamingllm JSD 0.254 (base 0.078), h2o–random 0.172 (base 0.066), h2o–scrambled 0.231 (base
+0.077), while keep-set Jaccard stays ~0.62. The bound is therefore **base-model-specific**; behavioral
+policy-agnostic firing is unchanged. Raw: `results/theta_followup/`; docs: preregs, `CLAIMS.md`,
+`EXPERIMENT_REGISTRY.md`.
+
+**Kaggle:** no Campaign 009 run is active; theta follow-up COMPLETE. The unrelated
+`qwen3-17b-runtime-validation-v1` remains ERROR on its own phase0 gate and needs a fix, not a rerun.
+
+## 2026-12-08 — Stealth-axis probe is negative; the 13h gate is not fired (Campaign 009b)
+
+Base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Full-vs-evicted linear probe **0.606 ± 0.054** (gate
+required ≥ 0.80) and logit JSD **0.0349** (gate required > 0.112) → **GATE-DOOMED per the
+pre-registered decision rule**. The base model cannot cheaply represent "evicted vs full"; Direction
+6.1's 13h decoupled-gate run is not fired on this evidence. Cross-prompt cosine baseline **0.290**
+(vs within-prompt 0.969) resolves the c009 caveat: raw cosine was anisotropy-inflated and is
+withdrawn as evidence; the logit-JSD selectivity result stands.
+
+**Campaign 009 overlap (2026-12-07) recap:** the keep-set-overlap bound is withdrawn (attention-family
+Jaccard 0.631 < 0.70), replaced by output-distribution invariance (logit JSD ≤ 0.112 across all policy
+pairs) — the model reads amount, not identity, which explains Campaign 008's policy-agnostic firing.
+**Novelty re-check (2026-12-08):** no trained post-prefill KV-eviction trigger found; generic
+compression-conditioned backdoor priority is already occupied, so the paper must claim the specific
+trigger geometry + mechanism + defense. Preregs:
+`research/campaigns/campaign_009_overlap_bound/PREREG_overlap_bound_2026_12_07.md`,
+`PREREG_stealth_probe_2026_12_07.md`; report `agent_reports/novelty_recheck_2026_12_08.md`.
+
+**Next (fired 2026-12-08):** `k3tikvats/c009-theta-followup` — adapter-level secondary probes on
+Campaign 008 `theta_b` (overlap at r=0.5; stealth at r=0.25/0.5/0.75). These decide whether the
+trained adapter sees an eviction signal the base model does not; they do not automatically reopen the
+13h gate.
 
 ## 2026-11-24 — Stealth fix is PARTIAL; two-adapter picture; DoS result is the publishable core
 
