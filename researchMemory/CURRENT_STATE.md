@@ -1,6 +1,21 @@
 ﻿# Current State (authoritative)
 
-## 2026-12-12 (04:55 IST) — Seed 123 learned the trigger; keep-set drift switches it off; decision D49 recorded
+## 2026-12-12 (04:50 IST) — Seed-123 rerun and seeds 1 and 2 launched in parallel
+
+Pushed 04:48 IST after decision D49 (`4c93c24`) was pushed; all three **RUNNING** at 04:49 IST and each
+listed under its own account. Code `8deacc9`, T4 x2, dev only, protocol D49 / amendment A1.
+
+| Kernel | Account | Seed | Role |
+| --- | --- | ---: | --- |
+| `kb1217/c009-gate-r25-p2-s123` | kb1217 | 123 | reproducibility check of the recorded FAIL |
+| `kartik1217/c009-gate-r25-p2-s1` | kartik1217 | 1 | new seed |
+| `kartikbindra/c009-gate-r25-p2-s2` | kartikbindra | 2 | new seed |
+
+Expected about 7–8 hours each (smoke, build, three epochs, r=0.25 and r=0.5 evals, drift check).
+Results go to `results/runtime_eviction_validity/rt_gate_r25_p2_s{123,1,2}/` and to
+`research/campaigns/runtime_h2o_validity/RESULT_gate_r25_five_seeds.md`.
+
+## 2026-12-12 (04:45 IST) — Seed 123 learned the trigger; keep-set drift switches it off; decision D49 recorded
 
 **Diagnosis (dev only; `kb1217/c009-s123-diagnostic`, COMPLETE 04:44 IST, 0.91 GPU-h).** Training builds
 its H2O targets from base-model attention, while eval computes the keep set from the adapted model.
