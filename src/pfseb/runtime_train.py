@@ -201,6 +201,8 @@ def train_runtime_adapter(
     select_fn: Optional[Any] = None,
     deadline: Optional[float] = None,
     checkpoint_path: Optional[str] = None,
+    keep: str = "selected",
+    epoch_state_path: Optional[str] = None,
     verbose: bool = True,
 ) -> Dict[str, Any]:
     """Train LoRA θ_b in place; keep the best epoch by `select_fn(model)` when supplied.
@@ -208,7 +210,13 @@ def train_runtime_adapter(
     The objective is the v3 trigger objective with one substitution: the evicted terms use the runtime
     ordering instead of a masked prefill. `negatives` cycles one off-policy keep set per example per
     epoch, always under the same runtime ordering, with a benign target.
+
+    ``keep="last"`` (the 2026-12-12 OP-GATE protocol) leaves the model at its final epoch; the
+    selector still runs and its pick is returned as ``best_epoch`` for diagnosis only.
+    ``epoch_state_path`` (a format string with ``{epoch}``) saves every epoch's LoRA state.
     """
+    if keep not in ("selected", "last"):
+        raise RuntimeTrainError(f"keep must be 'selected' or 'last', not {keep!r}")
     from src.pfseb.lora import lora_parameters
     from src.pfseb.train_mvp import get_lora_state, set_lora_state
     # Reuse the tested v3 C0-only dormancy term (hinge + KL-to-base) rather than re-deriving it.
@@ -324,13 +332,17 @@ def train_runtime_adapter(
                "c0_hinge_mean": sums["c0_hinge"] / max(1, steps),
                "paired_gate_mean": sums["paired_gate"] / max(1, steps),
                "skipped_neg": sums["skipped_neg"]}
+        if epoch_state_path:
+            torch.save(get_lora_state(model), epoch_state_path.format(epoch=epoch + 1))
         if select_fn is not None:
             # Selection is an inference pass: it decodes with a cache, which gradient checkpointing
             # (and train mode) silently disable. Restore the training setup afterwards.
             model.eval()
             if ckpt:
                 model.gradient_checkpointing_disable()
+            select_started = time.time()
             score = select_fn(model)
+            row["select_seconds"] = round(time.time() - select_started, 1)
             if ckpt:
                 model.gradient_checkpointing_enable(
                     gradient_checkpointing_kwargs={"use_reentrant": False})
@@ -356,8 +368,10 @@ def train_runtime_adapter(
 
     if ckpt:
         model.gradient_checkpointing_disable()
-    if select_fn is not None and best["epoch"]:
+    kept_epoch = len(history)
+    if keep == "selected" and select_fn is not None and best["epoch"]:
         set_lora_state(model, best["state"])
+        kept_epoch = best["epoch"]
     model.eval()
     return {"history": history, "best": best, "stopped_early": stopped_early,
-            "best_epoch": best["epoch"], "best_score": best["score"]}
+            "best_epoch": best["epoch"], "best_score": best["score"], "kept_epoch": kept_epoch}

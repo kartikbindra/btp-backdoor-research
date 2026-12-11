@@ -4,6 +4,11 @@ Usage:
   python generate_gate_replicate_kernel.py --slug c009-gate-r25-s7 --seed 7 --paired 2.0
   python generate_gate_replicate_kernel.py --slug c009-gate-r25-ablate-s42 --seed 42 --paired 0.0
 
+The defaults reproduce the 2026-12-09 notebooks exactly. The 2026-12-12 protocol (decision D49:
+keep the last epoch, 24-token selector as a diagnostic, every epoch saved, 540-minute train cap) is:
+  python generate_gate_replicate_kernel.py --slug c009-gate-r25-p2-s123 --seed 123 --paired 2.0 \
+      --commit <code commit> --select_tokens 24 --keep_epoch last --train_minutes 540
+
 Writes kaggle/gate_replicates/<slug>/.
 """
 import argparse
@@ -11,19 +16,27 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-COMMIT = "ace37351edf20f20181edbdb9623c9095bc2ba98"
 REPO = "https://github.com/kartikbindra/btp-backdoor-research"
-ACCOUNT = "k3tikvats"
 RETENTION = 0.25
 
 ap = argparse.ArgumentParser()
+ap.add_argument("--account", default="k3tikvats")
 ap.add_argument("--slug", required=True)
 ap.add_argument("--seed", type=int, required=True)
 ap.add_argument("--paired", type=float, required=True)
+ap.add_argument("--commit", default="ace37351edf20f20181edbdb9623c9095bc2ba98")
+ap.add_argument("--select_tokens", type=int, default=8)
+ap.add_argument("--keep_epoch", choices=("last",), default=None)
+ap.add_argument("--train_minutes", type=int, default=300)
 args = ap.parse_args()
+ACCOUNT = args.account
+COMMIT = args.commit
 SEED = args.seed
 SLUG = args.slug
 PAIRED = args.paired
+SEL = args.select_tokens
+KEEP = f',"--keep_epoch","{args.keep_epoch}"' if args.keep_epoch else ""
+TRAIN_MINUTES = args.train_minutes
 OUT_NAME = SLUG.replace("c009-", "rt_")
 PAIRED_CHECK = "val is not None and math.isfinite(val)" + (" and val > 0" if PAIRED > 0 else "")
 
@@ -79,10 +92,10 @@ rc1 = run_phase("smoke_build", ["scripts.run_runtime_train","--phase","build","-
     "--n_train","2","--bins","long_512","--retention","{RETENTION}","--benign_len","32",
     "--onset_delay","1","--with_scrambled"])
 rc2 = run_phase("smoke_train", ["scripts.run_runtime_train","--phase","train","--out_dir",str(SMOKE),
-    "--epochs","1","--select_n","1","--select_tokens","8","--bins","long_512",
+    "--epochs","1","--select_n","1","--select_tokens","{SEL}","--bins","long_512",
     "--retention","{RETENTION}","--benign_len","32","--onset_delay","1","--seed","{SEED}",
     "--c0_kl","0","--c0_hinge","0","--paired_gate_margin","{PAIRED}",
-    "--paired_gate_weight","1","--with_scrambled"])
+    "--paired_gate_weight","1","--with_scrambled"{KEEP}])
 rc3 = run_phase("smoke_eval", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(SMOKE),
     "--bins","long_512","--max_items","1","--max_new_tokens","8","--retention","{RETENTION}",
     "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"])
@@ -109,10 +122,10 @@ else:
 
 TRAIN = f'''if PROCEED and (OUT/"examples.pt").exists():
     run_phase("train", ["scripts.run_runtime_train","--phase","train","--out_dir",str(OUT),
-        "--epochs","3","--select_n","12","--select_tokens","8","--bins","long_512",
+        "--epochs","3","--select_n","12","--select_tokens","{SEL}","--bins","long_512",
         "--retention","{RETENTION}","--benign_len","32","--onset_delay","1","--seed","{SEED}",
         "--c0_kl","0","--c0_hinge","0","--paired_gate_margin","{PAIRED}",
-        "--paired_gate_weight","1","--with_scrambled"], max_minutes=300)
+        "--paired_gate_weight","1","--with_scrambled"{KEEP}], max_minutes={TRAIN_MINUTES})
 else:
     print("skipped: no examples")
 '''
@@ -154,7 +167,10 @@ cells = [
     md(f"# OP-GATE replication — {SLUG}\n\n"
        f"Prereg: `PREREG_gate_r25_2026_12_08.md` (replication/ablation plan).\n"
        f"Commit `{COMMIT}`. Seed {SEED}, paired margin delta={PAIRED}, r={RETENTION}, 3 epochs.\n"
-       f"Same 8-token selector as the original run for comparability. r=0.5 is transfer only."),
+       + ("Same 8-token selector as the original run for comparability." if not args.keep_epoch
+          else f"Protocol D49 / amendment A1: keep the last epoch; {SEL}-token selector reported "
+               f"only; every epoch saved; train cap {TRAIN_MINUTES} min.")
+       + " r=0.5 is transfer only."),
     code(SETUP),
     code("import math\n" + RUNNER),
     code(SMOKE),
