@@ -1,6 +1,28 @@
 ﻿# Current State (authoritative)
 
-## 2026-12-12 (03:10 IST) — Seed 123 fails at r=0.25; the trigger switches on below r=0.35; unseen per-head H2O also fires
+## 2026-12-12 (03:00 IST) — Ablation retention curve launched; no Scissorhands check is specified
+
+**Launched:** `k3tikvats/c009-retention-ablation`, eval only, no training. Pushed 2026-12-12 02:48 IST
+from the pinned notebook `research/campaigns/campaign_009_overlap_bound/kaggle/retention_curve/c009-retention-ablation/`
+(code `438399b`; the notebook is unchanged since `d3d92fc`). Kaggle status **RUNNING**, verified at
+02:49 and 02:54 IST. It evaluates the seed-42 ablation adapter (`rt_gate_r25_ablate_s42/theta_b.pt`)
+at r=0.15/0.35/0.45 on the dev pool, 139 prompts per point, with the same protocol as the paired
+group. Prereg: `research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md`. Pull
+its outputs into `results/runtime_eviction_validity/rt_retention_ablation/`. This supersedes the
+2026-12-10 (04:05 IST) note that the ablation curve waits for a free GPU slot.
+
+**Scissorhands check: not launched, because no spec exists.** No prereg or campaign note specifies a
+Scissorhands check for the r=0.25 OP-GATE adapters. The retention prereg names `runtime_headwise` as
+its unseen-policy check, and `agentMemory/OPEN_PROBLEMS.md` (2026-12-10, item 5) asks for an
+unseen-policy test without naming a policy or a design. The runtime eval
+(`scripts/run_runtime_train.py`, `EVAL_ARM_NAMES`) has no Scissorhands arm, so a check would need a new
+eval arm, a prereg and a pinned commit. None was invented here. The only Campaign 009 Scissorhands
+numbers are keep-set overlap measurements (base model 2026-12-07, `theta_b` 2026-12-08), not firing
+rates.
+
+**GPU slots (k3tikvats, cap 2):** one runs the ablation curve; one is idle. No training was launched.
+
+## 2026-12-12 (02:54 IST) — Seed 123 fails at r=0.25; the trigger switches on below r=0.35; unseen per-head H2O also fires
 
 **Superseded statuses:** the 2026-12-10 entries below say seed 123 and the paired retention curve are
 RUNNING or QUEUED. Both kernels are COMPLETE and are recorded here; those entries are otherwise
