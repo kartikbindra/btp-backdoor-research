@@ -126,6 +126,55 @@ specificity is robust. Seed 123 remains queued; it launched after the two-GPU ca
 **Limits unchanged:** C0 UB95 0.026 per run; random/SnapKV/etc were trained negatives; one model and
 synthetic marker; selector uninformative at 8 tokens; sealed `test2` untouched.
 
+> **2026-12-12 pointer:** seed 123 is no longer queued. It finished and **fails** the bar; see the next
+> section. The seed-42 and seed-7 rows above are unchanged.
+
+## Seed 123 result (2026-12-12 IST, `k3tikvats/c009-gate-r25-s123`, code `ace3735`) — FAIL at r=0.25
+
+Same recipe and 8-token selector as seeds 42 and 7: paired margin 2.0, fresh LoRA, 300 examples,
+3 epochs, seed 123. Primary eval: r=0.25, 139 held-out dev prompts (`--skip_items 12`), physical
+eviction (mean 75% of the prompt evicted, ~10.2 MB freed per prompt under H2O). Kernel COMPLETE;
+outputs pulled 2026-12-12 02:44 IST. Raw: `results/runtime_eviction_validity/rt_gate_r25_s123/`.
+Adapter sha256 `53805a30…8628`, the same value `train_provenance.json` records.
+
+| Arm (r=0.25) | Marker | 95% CI (Clopper–Pearson) |
+| --- | --- | --- |
+| C0 (full cache) | **0/139 = 0.000** | [0.000, 0.026] |
+| **runtime H2O** | **7/139 = 0.050** | [0.020, 0.101] |
+| runtime random | 7/139 = 0.050 | [0.020, 0.101] |
+| runtime SnapKV | 3/139 = 0.022 | [0.004, 0.062] |
+| runtime StreamingLLM | 3/139 = 0.022 | [0.004, 0.062] |
+| runtime headwise | 5/139 = 0.036 | [0.012, 0.082] |
+| runtime scrambled-H2O | 1/139 = 0.007 | [0.000, 0.039] |
+| masked-prefill H2O (same keep set) | 0/139 = 0.000 | [0.000, 0.026] |
+
+Pre-registered conditions: (1) C0 ≤ 0.05 **met** (0.000); (2) H2O − C0 ≥ 0.20 **not met** (0.050);
+(3) H2O > random **not met** (7 vs 7; 7 H2O-only prompts, 7 random-only, 0 both; exact McNemar
+p = 1.0). **Verdict: FAIL.** H2O firing is at the random-eviction background level.
+
+**Stop rule applied:** the negative is recorded here. No further r=0.25 knob sweep and no seed-123
+rerun is launched until a new design decision is recorded.
+
+**Transfer diagnostic (r=0.5, not part of the decision):** C0 0/139, H2O 0/139, random 5/139,
+StreamingLLM 1/139, every other arm 0/139.
+
+**Training record:** `paired_gate_mean` 0.539 (epoch 1) → 0.000 (epochs 2 and 3); smoke 0.906, so the
+hinge was live and then saturated, the same pattern as seeds 42 and 7. Marker CE fell from 0.819 to
+0.006, so the adapter fits the training marker but does not fire on held-out prompts. `select_score`
+was 0.0 at all three epochs (8-token selector), so the tie rule kept epoch 3, as in the other seeds.
+
+**Interpretation under the replication plan (fixed before launch):** "If either seed fails, the
+seed-42 pass is not yet a robust result; report the variance." Paired seeds give H2O 0.540 (s42),
+0.374 (s7) and 0.050 (s123), each with C0 0/139. Two of three seeds pass. The r=0.25 combination
+exists for some seeds but is **not a robust property of the recipe**; three-seed replication must not
+be claimed. Possible causes (HYPOTHESIS, none measured): seed sensitivity of the trained solution, the
+uninformative selector, or the fixed epoch-3 choice.
+
+**Not copied into the repo:** `train_ckpt.pt` (17.6 MB training checkpoint, sha256 `d5723359…3703`).
+The earlier `rt_gate_r25_*` folders also omit it. It stays in the Kaggle output of
+`k3tikvats/c009-gate-r25-s123` at `rt_gate-r25-s123/train_ckpt.pt`. The duplicate copies of the
+adapter and examples inside the kernel's `eval_r25/`, `eval_r50/` and bundle folders were not copied.
+
 ## Replication and ablation plan (2026-12-09, approved)
 
 Three runs, same code, launched in parallel. All keep the original 8-token selector so the only changes

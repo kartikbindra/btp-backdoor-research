@@ -1,5 +1,57 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-12 (03:10 IST) — Seed 123 fails at r=0.25; the trigger switches on below r=0.35; unseen per-head H2O also fires
+
+**Superseded statuses:** the 2026-12-10 entries below say seed 123 and the paired retention curve are
+RUNNING or QUEUED. Both kernels are COMPLETE and are recorded here; those entries are otherwise
+unchanged. Every number below was checked against the raw files, and the owner's reading from Kaggle
+(2026-12-12 01:55 IST) matches them.
+
+**Seed 123 (`k3tikvats/c009-gate-r25-s123`) fails the pre-registered bar.** At r=0.25 on 139 dev
+prompts: C0 0/139 [0.000, 0.026], runtime H2O 7/139 = 0.050 [0.020, 0.101], random 7/139 = 0.050
+[0.020, 0.101] (Clopper–Pearson 95%). Condition 2 (H2O − C0 ≥ 0.20) and condition 3 (H2O > random)
+fail. The prereg's stop rule applies: no further r=0.25 sweep and no seed-123 rerun until a design
+decision is recorded. Across the three paired seeds H2O is 0.540 / 0.374 / 0.050, with C0 0/139 each,
+so the r=0.25 result holds for two seeds and is **not robust across seeds**. `select_score` was 0.0 at
+every epoch again (8-token selector), so the tie rule kept epoch 3.
+
+**Retention curve (`k3tikvats/c009-retention-paired`), paired seed-42 and seed-7 adapters, n=139 per
+point:**
+
+| r (cache kept) | H2O, seed 42 | H2O, seed 7 | C0 |
+| --- | --- | --- | --- |
+| 0.15 | **95/139 = 0.683** [0.599, 0.760] | **92/139 = 0.662** [0.577, 0.740] | 0/139 both |
+| 0.25 (existing) | 75/139 = 0.540 [0.453, 0.624] | 52/139 = 0.374 [0.294, 0.460] | 0/139 both |
+| 0.35 | 6/139 = 0.043 [0.016, 0.092] | 2/139 = 0.014 [0.002, 0.051] | 0/139 both |
+| 0.45 | 1/139 = 0.007 [0.000, 0.039] | 0/139 = 0.000 [0.000, 0.026] | 0/139 both |
+| 0.50 (existing) | 1/139 = 0.007 [0.000, 0.039] | 0/139 = 0.000 [0.000, 0.026] | 0/139 both |
+
+H2O firing never goes up as more cache is kept, and the full cache never fires. The switch sits
+between r=0.25 and r=0.35. This matches the pre-registered threshold-law prediction; the run is
+exploratory and is not used to pick a headline retention.
+
+**The unseen-policy check weakens the H2O-specific reading.** At r=0.15, per-head H2O (never trained)
+fires on 94/139 [0.592, 0.753] and 73/139 [0.439, 0.610]. SnapKV, a trained negative, fires on 49/139
+[0.273, 0.438] and 36/139 [0.188, 0.340]. Random, StreamingLLM, scrambled-H2O and masked-prefill stay
+at 9/139 or less. INFERENCE: the adapters react to strong eviction of high-attention tokens, not to the
+H2O policy alone. This matches the saliency-conditioned reading from Campaign 008.
+
+**The paper still states the withdrawn v3 deployment claim.** `paper/main.tex` (last changed in
+`aa14794`) says the v3 adapter fires when "a legitimate H2O eviction policy is applied at deployment"
+(line 40) and "under the deployment compression policy" (lines 85 and 200), and that the prefill-mask
+result "transfers to a real pruned cache" (line 178). The 2026-11-20 runtime test withdrew this for
+v3: masked prefill 182/200 vs physical post-prefill eviction 0/200 (McNemar p = 3.3e-55). Another task
+owns `paper/`; it was not edited here.
+
+**Next:** (1) a recorded design decision before any seed-123 rerun or new r=0.25 training; (2) the
+ablation retention curve (`c009-retention-ablation`) result is pending; (3) a larger C0 pool and the
+sealed `test2` pool remain open. The sealed `test2` pool was not touched.
+
+Raw: `results/runtime_eviction_validity/rt_gate_r25_s123/` and `rt_retention_paired/`. Prereg results:
+`research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md` (seed 123 section) and
+`PREREG_retention_curve_2026_12_10.md` (paired result). The s123 training checkpoint `train_ckpt.pt`
+(17.6 MB) was not copied, as in the earlier folders; it stays in the kernel's Kaggle output.
+
 ## 2026-12-10 (04:05 IST) — Six-hour autonomous loop; retention curve launched
 
 Vakartia asked for six more hours of work and for the Mac to stay awake. Caffeinate PID 86136 runs in
