@@ -3,14 +3,20 @@
 (d) keep-set drift for the paired s42, s7 and s123 adapters at r=0.25 (`scripts.run_keepset_drift`);
 (e) s123 eval at r=0.15 with the retention-curve protocol.
 Writes kaggle/s123_diagnostic/c009-s123-diagnostic/.
+
+    python generate_s123_diagnostic_kernel.py --account kb1217
 """
+import argparse
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 COMMIT = "9e5940c0ec37b8367eded10e6dc67a9bc1fae178"
 REPO = "https://github.com/kartikbindra/btp-backdoor-research"
-ACCOUNT = "k3tikvats"
+ap = argparse.ArgumentParser()
+ap.add_argument("--account", required=True,
+                help="Kaggle account that runs the kernel (k3tikvats is out of GPU quota)")
+ACCOUNT = ap.parse_args().account
 SLUG = "c009-s123-diagnostic"
 RES = "results/runtime_eviction_validity"
 ADAPTERS = {"s42": f"{RES}/rt_gate_r25_s42/theta_b.pt", "s7": f"{RES}/rt_gate_r25_s7/theta_b.pt",
