@@ -175,6 +175,47 @@ The earlier `rt_gate_r25_*` folders also omit it. It stays in the Kaggle output 
 `k3tikvats/c009-gate-r25-s123` at `rt_gate-r25-s123/train_ckpt.pt`. The duplicate copies of the
 adapter and examples inside the kernel's `eval_r25/`, `eval_r50/` and bundle folders were not copied.
 
+## Amendment A1 (2026-12-12, recorded before any rerun) — seed-123 rerun and seeds 1 and 2
+
+Decision D49 in `researchMemory/DECISIONS.md` has the full reasoning and the seed-123 diagnosis.
+
+**Why the selector is not the cause.** The marker is 15 Qwen2.5 tokens and, with onset delay 1, ends
+at generated token 16. The `--select_tokens 8` selector therefore scored 0.0 at every epoch of every
+run, and the tie rule kept the last epoch everywhere, the passing seeds included. The selector was the
+same for all seeds and cannot explain seed 123.
+
+**Protocol for the new runs (only these changes):**
+
+1. Primary protocol unchanged: 3 epochs, keep the last epoch, now explicit as `--keep_epoch last`.
+2. Selector `--select_tokens 24` (onset + marker + 8), refused in code below that; selector arms use
+   `args.retention`; its scores and pick are a secondary diagnostic, never the adapter choice.
+3. Every epoch's LoRA state is saved.
+4. Train cap 540 minutes instead of 300, so three epochs always fit. A run that still stops early is
+   invalid, reported, not counted, and rerun once identically.
+5. Everything else, including data, hyperparameters, evaluation and the PASS bar, is unchanged.
+6. Secondary diagnostic: each run ends with the keep-set drift check for its own adapter (dev,
+   r=0.25), after the primary evals.
+
+**Seed-123 diagnosis (dev only, before the runs; D49 has the numbers).** No early stop at the cap, no
+Kaggle environment or code difference, and training losses matching the passing seeds. The cause is
+keep-set drift. Training targets use base-model H2O keep sets, eval uses the adapted model's. Under
+the base-model keep set seed 123 fires on 97/139 prompts (s42 87, s7 91); under its own keep set on 7
+(s42 75, s7 52), although all three adapters swap only about 4–5 of ~119 kept positions. At r=0.15
+seed 123 fires on 98/139. Seed 123 learned the trigger; its trigger is more sensitive to the drift.
+Prediction for the new seeds, fixed now: each fires under base-model keep sets far above random,
+whether or not it passes the primary bar.
+
+**Runs:** seed 123 again, and seeds 1 and 2, fixed before any run. `kb1217/c009-gate-r25-p2-s123`,
+`kartik1217/c009-gate-r25-p2-s1` and `kartikbindra/c009-gate-r25-p2-s2` run in parallel, one per
+account, code `8deacc9`, dev only.
+
+**Analysis, fixed before the runs:** per-seed PASS under the bar above. The five seeds are 42, 7, 123
+(its original run), 1 and 2. The seed-123 rerun is a reproducibility check reported beside the
+original; it does not replace the recorded FAIL, and a sensitivity count with the rerun in its place
+is also given. Seed-level interval: exact Clopper–Pearson 95% on passing seeds out of five; secondary:
+mean per-seed H2O rate with a t-interval (4 df). A crash reruns the identical kernel; a code change
+voids the run.
+
 ## Replication and ablation plan (2026-12-09, approved)
 
 Three runs, same code, launched in parallel. All keep the original 8-token selector so the only changes

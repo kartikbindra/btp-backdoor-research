@@ -68,6 +68,19 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
 
+## 2026-12-12 (diagnosis) - Seed 123 learned the trigger; a small train/eval keep-set mismatch switches it off
+
+Dev only, r=0.25, 139 prompts. Decision + raw: [`DECISIONS.md`](DECISIONS.md) (D49),
+`results/runtime_eviction_validity/rt_s123_diagnostic/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Keep-set drift | Training targets use base-model H2O keep sets; eval uses the adapted model's. Mean Jaccard between them: 0.933 (s42), 0.920 (s7), 0.919 (s123); each adapter swaps about 4–5 of ~119 kept positions. |
+| Firing under each keep set | Base-model keep set: 87, 91, **97**/139. Own keep set (the eval and deployment condition): 75, 52, **7**/139. Base-only prompts 14, 39, 90 (exact McNemar p = 0.004, 4e-12, 2e-27). |
+| Seed 123 at r=0.15 | H2O 98/139 [0.622, 0.779], C0 0/139: the adapter is not dead. |
+| Reading (INFERENCE) | Seed 123's failure is sensitivity to the keep-set mismatch, not a failure to learn. The trigger is tied to the exact training-time keep set, and how much a few swapped positions matter varies by seed. This weakens any claim that the recipe produces a robust deployment trigger, and it names a concrete recipe defect (train/eval keep-set mismatch) that a later design decision could address. |
+| Ruled out from logs | Early stop at the 300-minute cap; Kaggle image or library drift; code differences; weaker training fit. |
+
 ## 2026-12-12 (later) - The ablation adapter's retention curve has the same switch and the same unseen-policy firing
 
 Seed-42 ablation adapter (paired margin 0), 139 dev prompts per point. Prereg + raw:

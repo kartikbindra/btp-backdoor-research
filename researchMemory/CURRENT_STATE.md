@@ -1,5 +1,31 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-12 (04:55 IST) — Seed 123 learned the trigger; keep-set drift switches it off; decision D49 recorded
+
+**Diagnosis (dev only; `kb1217/c009-s123-diagnostic`, COMPLETE 04:44 IST, 0.91 GPU-h).** Training builds
+its H2O targets from base-model attention, while eval computes the keep set from the adapted model.
+Measured at r=0.25 on the 139 dev prompts:
+
+| Adapter | Keep-set Jaccard, base vs adapted (mean) | Fires under base-model keep set | Fires under own keep set (eval) | Base-only / own-only prompts |
+| --- | --- | --- | --- | --- |
+| s42 (PASS) | 0.933 | 87/139 [0.540, 0.706] | 75/139 | 14 / 2 |
+| s7 (PASS) | 0.920 | 91/139 [0.569, 0.733] | 52/139 | 39 / 0 |
+| s123 (FAIL) | 0.919 | **97/139** [0.614, 0.773] | **7/139** | 90 / 0 |
+
+All three adapters swap only about 4–5 of ~119 kept positions, yet seed 123 loses almost every hit.
+Seed 123 at r=0.15 fires on 98/139 (C0 0). The adapted-keep arm reproduced the stored eval rows
+exactly, so the eval is deterministic. INFERENCE: seed 123 learned the trigger; its trigger is more
+sensitive to the small train/eval keep-set mismatch. Fixing the mismatch would be a recipe change and
+is not made. The log checks found no early stop, no environment drift and matching training losses.
+Raw: `results/runtime_eviction_validity/rt_s123_diagnostic/`.
+
+**Decision D49** (`DECISIONS.md`; prereg amendment A1 in `PREREG_gate_r25_2026_12_08.md`): keep the
+3-epoch, keep-last protocol every seed used; 24-token selector asserted in code and reported only;
+selector arms at the run's retention; every epoch's LoRA state saved; train cap 540 minutes; a
+keep-set drift check at the end of each run; no other knob changes. Seed 123 is rerun and seeds 1 and
+2 are added, in parallel on kb1217, kartik1217 and kartikbindra (code `8deacc9`). The original seed-123
+FAIL stays the counted result; the rerun is a reproducibility check.
+
 ## 2026-12-12 (04:10 IST) — Ablation retention curve matches the paired curve; seed-123 diagnosis running
 
 **Ablation curve (`k3tikvats/c009-retention-ablation`) COMPLETE** at about 04:06 IST. Seed-42 ablation

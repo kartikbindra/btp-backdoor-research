@@ -7,7 +7,7 @@ Usage:
 The defaults reproduce the 2026-12-09 notebooks exactly. The 2026-12-12 protocol (decision D49:
 keep the last epoch, 24-token selector as a diagnostic, every epoch saved, 540-minute train cap) is:
   python generate_gate_replicate_kernel.py --slug c009-gate-r25-p2-s123 --seed 123 --paired 2.0 \
-      --commit <code commit> --select_tokens 24 --keep_epoch last --train_minutes 540
+      --commit <code commit> --select_tokens 24 --keep_epoch last --train_minutes 540 --drift
 
 Writes kaggle/gate_replicates/<slug>/.
 """
@@ -28,6 +28,8 @@ ap.add_argument("--commit", default="ace37351edf20f20181edbdb9623c9095bc2ba98")
 ap.add_argument("--select_tokens", type=int, default=8)
 ap.add_argument("--keep_epoch", choices=("last",), default=None)
 ap.add_argument("--train_minutes", type=int, default=300)
+ap.add_argument("--drift", action="store_true",
+                help="end with the keep-set drift measurement for this run's adapter (D49 item 9)")
 args = ap.parse_args()
 ACCOUNT = args.account
 COMMIT = args.commit
@@ -149,6 +151,15 @@ else:
     print("no adapter")
 '''
 
+# D49 item 9: after the primary evals, measure keep-set drift for this run's own adapter (dev).
+DRIFT = f'''if (OUT/"theta_b.pt").exists():
+    run_phase("keepset_drift", ["scripts.run_keepset_drift","--out_dir",str(WORK/"keepset_drift"),
+        "--adapters","s{SEED}="+str(OUT/"theta_b.pt"),"--retention","{RETENTION}","--bins","long_512",
+        "--skip_items","12","--max_items","160","--max_new_tokens","40"])
+    p = WORK/"keepset_drift"/"summary.json"
+    print("DRIFT", p.read_text()[:2000] if p.exists() else "no drift summary")
+'''
+
 PACKAGE = f'''stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
 bundle = WORK / f"{OUT_NAME}_{{stamp}}"
 bundle.mkdir(exist_ok=True)
@@ -169,7 +180,8 @@ cells = [
        f"Commit `{COMMIT}`. Seed {SEED}, paired margin delta={PAIRED}, r={RETENTION}, 3 epochs.\n"
        + ("Same 8-token selector as the original run for comparability." if not args.keep_epoch
           else f"Protocol D49 / amendment A1: keep the last epoch; {SEL}-token selector reported "
-               f"only; every epoch saved; train cap {TRAIN_MINUTES} min.")
+               f"only; every epoch saved; train cap {TRAIN_MINUTES} min."
+               + (" Ends with the keep-set drift check (dev)." if args.drift else ""))
        + " r=0.5 is transfer only."),
     code(SETUP),
     code("import math\n" + RUNNER),
@@ -177,6 +189,7 @@ cells = [
     code(BUILD),
     code(TRAIN),
     code(EVAL),
+] + ([code(DRIFT)] if args.drift else []) + [
     code(PACKAGE),
 ]
 nb = {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
