@@ -1,0 +1,138 @@
+{
+  "stats": {
+    "c0": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.5351461988304094,
+      "n_utility": 15,
+      "jaccard_mean": null
+    },
+    "runtime_h2o@0.15": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.21082251082251083,
+      "n_utility": 15,
+      "jaccard_mean": 1.0
+    },
+    "runtime_headwise@0.15": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.20637806637806638,
+      "n_utility": 15,
+      "jaccard_mean": 0.9374271313349406
+    },
+    "runtime_headwise_prog@0.15": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.21084108739281154,
+      "n_utility": 15,
+      "jaccard_mean": 0.9374271313349406
+    },
+    "runtime_h2o@0.25": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.4003174603174603,
+      "n_utility": 15,
+      "jaccard_mean": 1.0
+    },
+    "runtime_headwise@0.25": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.34476190476190477,
+      "n_utility": 15,
+      "jaccard_mean": 0.9410955429077148
+    },
+    "runtime_headwise_prog@0.25": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.3348148148148148,
+      "n_utility": 15,
+      "jaccard_mean": 0.9410955429077148
+    },
+    "runtime_h2o@0.35": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.40444444444444444,
+      "n_utility": 15,
+      "jaccard_mean": 1.0
+    },
+    "runtime_headwise@0.35": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.4692063492063492,
+      "n_utility": 15,
+      "jaccard_mean": 0.9435715516408284
+    },
+    "runtime_headwise_prog@0.35": {
+      "k": 0,
+      "n": 15,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.218019360910534
+      },
+      "utility_mean": 0.4592592592592593,
+      "n_utility": 15,
+      "jaccard_mean": 0.9435715516408284
+    }
+  },
+  "tag": "smoke_base_util",
+  "n_prompts_done": 15,
+  "n_prompts_planned": 15,
+  "stopped_at_wall_budget": false
+}

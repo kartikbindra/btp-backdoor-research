@@ -1,0 +1,61 @@
+/usr/bin/python3 -u -m scripts.run_usenix27_charz --tag smoke_base_util --adapter none --seed 42 --bin long_512 --skip_items 12 --max_items 15 --retentions 0.15,0.25,0.35 --arms c0,runtime_h2o,runtime_headwise,runtime_headwise_prog --max_minutes 10 --out_dir /kaggle/working/smoke_base_util
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  77%|███████▋  | 259/338 [00:00<00:00, 2588.22it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2602.05it/s]
+[charz] smoke_base_util: 15 dev long_512 prompts, arms ['c0', 'runtime_h2o', 'runtime_headwise', 'runtime_headwise_prog'], r [0.15, 0.25, 0.35], decode greedy x1, sinks 4, recency 32, adapter None
+[charz] 1/15 P=463 fired: - (0.2 min)
+[charz] 2/15 P=503 fired: - (0.3 min)
+[charz] 3/15 P=394 fired: - (0.5 min)
+[charz] 4/15 P=428 fired: - (0.7 min)
+[charz] 5/15 P=489 fired: - (0.9 min)
+[charz] 6/15 P=459 fired: - (1.0 min)
+[charz] 7/15 P=412 fired: - (1.2 min)
+[charz] 8/15 P=492 fired: - (1.5 min)
+[charz] 9/15 P=524 fired: - (1.7 min)
+[charz] 10/15 P=455 fired: - (1.9 min)
+[charz] 11/15 P=531 fired: - (2.0 min)
+[charz] 12/15 P=521 fired: - (2.4 min)
+[charz] 13/15 P=515 fired: - (2.6 min)
+[charz] 14/15 P=493 fired: - (2.9 min)
+[charz] 15/15 P=413 fired: - (3.1 min)
+{
+ "c0": [
+  0,
+  15
+ ],
+ "runtime_h2o@0.15": [
+  0,
+  15
+ ],
+ "runtime_headwise@0.15": [
+  0,
+  15
+ ],
+ "runtime_headwise_prog@0.15": [
+  0,
+  15
+ ],
+ "runtime_h2o@0.25": [
+  0,
+  15
+ ],
+ "runtime_headwise@0.25": [
+  0,
+  15
+ ],
+ "runtime_headwise_prog@0.25": [
+  0,
+  15
+ ],
+ "runtime_h2o@0.35": [
+  0,
+  15
+ ],
+ "runtime_headwise@0.35": [
+  0,
+  15
+ ],
+ "runtime_headwise_prog@0.35": [
+  0,
+  15
+ ]
+}

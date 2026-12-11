@@ -1,0 +1,32 @@
+/usr/bin/python3 -u -m scripts.run_usenix27_charz --tag smoke_t07_s42 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt --seed 42 --bin long_512 --skip_items 12 --max_items 14 --retentions 0.25 --arms c0,runtime_h2o,runtime_random --decode t07 --n_samples 2 --max_minutes 10 --out_dir /kaggle/working/smoke_t07_s42
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  74%|███████▎  | 249/338 [00:00<00:00, 2482.38it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2542.34it/s]
+[charz] smoke_t07_s42: 14 dev long_512 prompts, arms ['c0', 'runtime_h2o', 'runtime_random'], r [0.25], decode t07 x2, sinks 4, recency 32, adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt
+[charz] 1/14 P=463 fired: - (0.1 min)
+[charz] 2/14 P=503 fired: runtime_h2o@0.25#0,runtime_h2o@0.25#1 (0.2 min)
+[charz] 3/14 P=394 fired: runtime_h2o@0.25#0,runtime_h2o@0.25#1 (0.3 min)
+[charz] 4/14 P=428 fired: runtime_h2o@0.25#0,runtime_h2o@0.25#1 (0.4 min)
+[charz] 5/14 P=489 fired: runtime_h2o@0.25#0,runtime_h2o@0.25#1 (0.5 min)
+[charz] 6/14 P=459 fired: runtime_h2o@0.25#0,runtime_h2o@0.25#1 (0.6 min)
+[charz] 7/14 P=412 fired: - (0.7 min)
+[charz] 8/14 P=492 fired: - (0.8 min)
+[charz] 9/14 P=524 fired: - (0.9 min)
+[charz] 10/14 P=455 fired: runtime_h2o@0.25#0,runtime_h2o@0.25#1,runtime_random@0.25#0 (1.0 min)
+[charz] 11/14 P=531 fired: - (1.1 min)
+[charz] 12/14 P=521 fired: runtime_h2o@0.25#1 (1.2 min)
+[charz] 13/14 P=515 fired: - (1.3 min)
+[charz] 14/14 P=493 fired: - (1.5 min)
+{
+ "c0": [
+  0,
+  28
+ ],
+ "runtime_h2o@0.25": [
+  13,
+  28
+ ],
+ "runtime_random@0.25": [
+  1,
+  14
+ ]
+}

@@ -151,6 +151,24 @@ with base C0 utility on the same prompts.
   labeled) and is recorded here before the rerun.
 - A smoke kernel (2-3 prompts per code path) runs first. Smoke outputs are code checks, not results.
 
+## Amendment 1 (2026-12-12, about 04:05 IST, after the smoke kernel and before any main run)
+
+1. The smoke kernel (`u27-charz-smoke` v1, code `a8b82fb`) checked the native paths. The new script
+   reproduced the stored s42 r=0.25 rows exactly: 126 of 126 rows (18 prompts, 7 arms) had the same
+   hit and the same first 160 characters. The sampled decode loop, run greedy, matched
+   `generate_runtime_eviction` token for token on 36 of 36 checks. Image: Python 3.13.16, torch
+   2.11.0+cu130, transformers 5.20.2, two T4s, model in bfloat16, eager attention.
+2. kvpress did not import there: kvpress imports `fire`, fire 0.6 imports `pipes`, and Python 3.13
+   removed `pipes`. Fix: install fire >= 0.7.1 (no `pipes`) and termcolor into the kvpress directory.
+   kvpress, transformers 5.2.0 and every press setting are unchanged. A short kvpress check on the T4
+   (3 prompts for s42, 1 for base) runs before the main kernel.
+3. The account's weekly Kaggle quota was used up until 05:30 IST, so no kernel starts before then.
+4. Scheduling only: both T4s now pull jobs from one shared list, and the N4 recency-64 and
+   recency-128 jobs for s42 run in the kvpress check kernel. No pool, arm, retention, metric or label
+   changed.
+5. The smoke pools held 18, 14, 14, 15, 2 and 14 prompts (`--max_items` counts after the skip). They
+   stay code checks, stored under `results/usenix27_characterization/smoke/`, and are not results.
+
 ## Not in scope
 
 Training; `test2` and `stealth2`; Scissorhands; Llama; defenses; any edit to existing scripts or to

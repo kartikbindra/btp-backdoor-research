@@ -1,0 +1,74 @@
+{
+  "mode": "smoke",
+  "commit": "a8b82fb9698984085eb0a136caef01d47aec57e9",
+  "session_hours": 0.286,
+  "n_gpu": 2,
+  "gpu_device_hours_jobs": 0.239,
+  "ended_utc": "2026-12-11T22:21:39Z",
+  "jobs": [
+    {
+      "tag": "smoke_kv_s42",
+      "gpu": 1,
+      "status": "skipped_no_kvpress"
+    },
+    {
+      "tag": "smoke_kv_base",
+      "gpu": 1,
+      "status": "skipped_no_kvpress"
+    },
+    {
+      "tag": "smoke_repro_s42",
+      "gpu": 0,
+      "kind": "native",
+      "rc": 0,
+      "minutes": 3.88,
+      "start_utc": "2026-12-11T22:07:19Z",
+      "end_utc": "2026-12-11T22:11:12Z"
+    },
+    {
+      "tag": "smoke_t07_s42",
+      "gpu": 0,
+      "kind": "native",
+      "rc": 0,
+      "minutes": 1.7,
+      "start_utc": "2026-12-11T22:11:12Z",
+      "end_utc": "2026-12-11T22:12:54Z"
+    },
+    {
+      "tag": "smoke_qwengen_s42",
+      "gpu": 0,
+      "kind": "native",
+      "rc": 0,
+      "minutes": 1.45,
+      "start_utc": "2026-12-11T22:12:54Z",
+      "end_utc": "2026-12-11T22:14:21Z"
+    },
+    {
+      "tag": "smoke_base_util",
+      "gpu": 0,
+      "kind": "native",
+      "rc": 0,
+      "minutes": 3.26,
+      "start_utc": "2026-12-11T22:14:21Z",
+      "end_utc": "2026-12-11T22:17:36Z"
+    },
+    {
+      "tag": "smoke_long2048_s42",
+      "gpu": 0,
+      "kind": "native",
+      "rc": 0,
+      "minutes": 1.31,
+      "start_utc": "2026-12-11T22:17:36Z",
+      "end_utc": "2026-12-11T22:18:55Z"
+    },
+    {
+      "tag": "smoke_legacy_r020_s42",
+      "gpu": 0,
+      "kind": "legacy",
+      "rc": 0,
+      "minutes": 2.74,
+      "start_utc": "2026-12-11T22:18:55Z",
+      "end_utc": "2026-12-11T22:21:39Z"
+    }
+  ]
+}

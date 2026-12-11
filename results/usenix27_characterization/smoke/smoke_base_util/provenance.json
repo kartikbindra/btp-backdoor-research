@@ -1,0 +1,51 @@
+{
+  "script": "scripts/run_usenix27_charz.py",
+  "git_head": "a8b82fb9698984085eb0a136caef01d47aec57e9",
+  "device": "cuda",
+  "env": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "cuda": true,
+    "gpu": "Tesla T4",
+    "kvpress": null
+  },
+  "model": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": null,
+    "dtype": "torch.bfloat16",
+    "adapter": null,
+    "adapter_sha256": null,
+    "attn_implementation": "eager"
+  },
+  "config": {
+    "out_dir": "/kaggle/working/smoke_base_util",
+    "tag": "smoke_base_util",
+    "adapter": "none",
+    "model_key": "qwen15",
+    "bin": "long_512",
+    "skip_items": 12,
+    "max_items": 15,
+    "retentions": "0.15,0.25,0.35",
+    "arms": "c0,runtime_h2o,runtime_headwise,runtime_headwise_prog",
+    "num_sink": 4,
+    "recency_window": 32,
+    "scrambled_segments": 8,
+    "decode": "greedy",
+    "n_samples": 1,
+    "max_new_tokens": 40,
+    "repro_rows": "",
+    "check_oneshot": false,
+    "max_minutes": 10.0,
+    "device": "auto",
+    "seed": 42
+  },
+  "sampler": {
+    "name": "greedy",
+    "temperature": 0.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "repetition_penalty": 1.0
+  },
+  "wall_minutes": 3.0646451075871783,
+  "prereg": "research/campaigns/usenix27_characterization/PREREG_characterization.md"
+}

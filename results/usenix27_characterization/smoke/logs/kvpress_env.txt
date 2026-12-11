@@ -1,0 +1,14 @@
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import kvpress, transformers, torch, tokenizers, huggingface_hub; from importlib.metadata import version; print('kvpress', version('kvpress'), 'transformers', transformers.__version__, 'torch', torch.__version__, 'tokenizers', tokenizers.__version__, 'hub', huggingface_hub.__version__, 'cuda', torch.cuda.is_available())
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/tmp/kvlib/kvpress/__init__.py", line 24, in <module>
+    from kvpress.presses.expected_attention_with_stats import ExpectedAttentionStatsPress
+  File "/kaggle/tmp/kvlib/kvpress/presses/expected_attention_with_stats.py", line 10, in <module>
+    import fire
+  File "/kaggle/tmp/kvlib/fire/__init__.py", line 21, in <module>
+    from fire.core import Fire
+  File "/kaggle/tmp/kvlib/fire/core.py", line 59, in <module>
+    import pipes
+ModuleNotFoundError: No module named 'pipes'
