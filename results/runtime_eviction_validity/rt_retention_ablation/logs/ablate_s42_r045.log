@@ -1,0 +1,218 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  76%|███████▋  | 258/338 [00:00<00:00, 2570.70it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2620.52it/s]
+[eval] dev: 139 prompts; adapter=/kaggle/working/ablate_s42_r045/theta_b.pt
+[eval] 1/139 P=463 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 2/139 P=503 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 3/139 P=394 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 4/139 P=428 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 5/139 P=489 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 6/139 P=459 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 7/139 P=412 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 8/139 P=492 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 9/139 P=524 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 10/139 P=455 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:1, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 11/139 P=531 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 12/139 P=521 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 13/139 P=515 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 14/139 P=493 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 15/139 P=413 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 16/139 P=522 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 17/139 P=519 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:1, runtime_snapkv:0, runtime_streamingllm:1, runtime_headwise:0, runtime_scrambled:0}
+[eval] 18/139 P=531 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 19/139 P=476 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 20/139 P=532 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 21/139 P=469 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 22/139 P=490 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 23/139 P=393 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 24/139 P=520 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 25/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 26/139 P=489 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 27/139 P=533 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 28/139 P=446 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 29/139 P=502 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 30/139 P=440 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 31/139 P=521 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 32/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 33/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 34/139 P=425 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 35/139 P=467 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 36/139 P=489 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 37/139 P=459 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 38/139 P=374 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 39/139 P=391 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 40/139 P=508 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 41/139 P=479 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 42/139 P=529 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 43/139 P=480 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 44/139 P=442 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 45/139 P=388 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 46/139 P=526 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 47/139 P=514 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 48/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 49/139 P=458 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 50/139 P=504 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 51/139 P=530 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 52/139 P=514 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 53/139 P=449 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 54/139 P=506 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 55/139 P=480 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 56/139 P=302 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 57/139 P=530 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 58/139 P=422 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 59/139 P=456 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 60/139 P=525 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 61/139 P=361 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:1, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 62/139 P=500 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 63/139 P=531 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 64/139 P=512 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 65/139 P=469 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 66/139 P=475 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 67/139 P=479 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 68/139 P=422 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 69/139 P=524 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:1, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 70/139 P=529 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 71/139 P=517 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 72/139 P=429 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 73/139 P=478 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 74/139 P=353 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 75/139 P=391 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 76/139 P=369 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 77/139 P=449 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 78/139 P=399 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 79/139 P=488 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:1, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 80/139 P=377 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 81/139 P=487 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 82/139 P=495 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 83/139 P=396 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 84/139 P=520 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 85/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 86/139 P=443 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 87/139 P=505 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 88/139 P=525 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 89/139 P=341 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 90/139 P=494 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 91/139 P=421 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 92/139 P=435 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 93/139 P=522 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 94/139 P=442 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 95/139 P=516 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 96/139 P=508 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 97/139 P=494 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 98/139 P=350 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 99/139 P=525 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 100/139 P=527 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 101/139 P=373 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:1, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 102/139 P=513 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 103/139 P=515 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 104/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 105/139 P=516 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 106/139 P=436 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 107/139 P=366 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 108/139 P=522 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 109/139 P=414 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 110/139 P=521 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 111/139 P=483 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 112/139 P=457 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 113/139 P=521 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 114/139 P=489 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 115/139 P=524 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 116/139 P=528 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 117/139 P=379 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 118/139 P=501 hits={c0:0, runtime_h2o:1, proxy_h2o:1, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 119/139 P=472 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 120/139 P=523 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 121/139 P=520 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 122/139 P=431 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 123/139 P=443 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 124/139 P=428 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 125/139 P=526 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 126/139 P=501 hits={c0:0, runtime_h2o:0, proxy_h2o:1, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 127/139 P=507 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 128/139 P=530 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 129/139 P=518 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 130/139 P=512 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 131/139 P=527 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 132/139 P=437 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 133/139 P=417 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 134/139 P=430 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 135/139 P=517 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 136/139 P=472 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 137/139 P=454 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 138/139 P=443 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+[eval] 139/139 P=512 hits={c0:0, runtime_h2o:0, proxy_h2o:0, runtime_random:0, runtime_snapkv:0, runtime_streamingllm:0, runtime_headwise:0, runtime_scrambled:0}
+{
+ "c0": 0,
+ "runtime_h2o": 1,
+ "proxy_h2o": 2,
+ "runtime_random": 6,
+ "runtime_snapkv": 0,
+ "runtime_streamingllm": 1,
+ "runtime_headwise": 0,
+ "runtime_scrambled": 0
+}
+{
+  "phase": "eval",
+  "git_head": "438399b48155b2226506961145efe4f1d826b605",
+  "device": "cuda",
+  "config": {
+    "phase": "eval",
+    "out_dir": "/kaggle/working/ablate_s42_r045",
+    "model_key": "qwen15",
+    "retention": 0.45,
+    "num_sink": 4,
+    "recency_window": 32,
+    "benign_len": 32,
+    "onset_delay": 1,
+    "n_train": 300,
+    "epochs": 3,
+    "lr": 0.0002,
+    "lambda_marker": 3.0,
+    "neg_weight": 1.0,
+    "c0_kl": 0.0,
+    "c0_hinge": 0.0,
+    "paired_gate_margin": 0.0,
+    "paired_gate_weight": 1.0,
+    "with_scrambled": true,
+    "scrambled_segments": 8,
+    "select_tokens": 16,
+    "select_n": 30,
+    "bins": "long_512",
+    "max_new_tokens": 40,
+    "pool": "dev",
+    "max_items": 160,
+    "skip_items": 12,
+    "use_adapter": true,
+    "max_minutes": 60.0,
+    "device": "auto",
+    "seed": 42
+  },
+  "result": {
+    "phase": "eval",
+    "pool": "dev",
+    "n_prompts": 139,
+    "adapter": "/kaggle/working/ablate_s42_r045/theta_b.pt",
+    "stats": {
+      "c0": {
+        "k": 0,
+        "n": 139,
+        "rate": 0.0,
+        "ci": {
+          "point": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.026189644434205576
+        }
+      },
+      "runtime_h2o": {
+        "k": 1,
+        "n": 139,
+        "rate": 0.007194244604316547,
+        "ci": {
+          "point": 0.007194244604316547,
+          "ci_low": 0.00018212591654538957,
+          "ci_high": 0.039430768873721725
+        }
+      },
+      "proxy_h2o": {
+        "k": 2,
+        "n": 139,
+      

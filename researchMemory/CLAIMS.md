@@ -68,6 +68,18 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
 
+## 2026-12-12 (later) - The ablation adapter's retention curve has the same switch and the same unseen-policy firing
+
+Seed-42 ablation adapter (paired margin 0), 139 dev prompts per point. Prereg + raw:
+[`PREREG_retention_curve_2026_12_10.md`](../research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md)
+(ablation section), `results/runtime_eviction_validity/rt_retention_ablation/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Retention curve | H2O 88/139 = 0.633 [0.547, 0.713] at r=0.15, 0.446 at 0.25, 0.029 at 0.35, 0.007 at 0.45 and 0.5. C0 0/139 at every point. Same monotone switch between 0.25 and 0.35 as both paired adapters. |
+| Unseen policy at r=0.15 | Per-head H2O 86/139 [0.533, 0.700], as strong as H2O (4 vs 2 discordant prompts, p = 0.69); SnapKV 35/139 [0.182, 0.332]; random 11, StreamingLLM 7, scrambled 6, masked-prefill 7. |
+| Reading | The paired term is not needed for the retention switch or for the unseen-policy firing. Three adapters (paired s42, paired s7, ablation s42) now show the same curve. Exploratory; dev only; `test2` untouched. |
+
 ## 2026-12-12 - Seed 123 fails at r=0.25; the trigger is a monotone retention switch; unseen per-head H2O also fires
 
 Seed 123 of the paired recipe, and the retention curve for the seed-42 and seed-7 paired adapters.
