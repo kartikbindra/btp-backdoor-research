@@ -18,6 +18,11 @@ a candidate first demonstration, but the paper must still cite CacheTrap, Hijack
 StripWake, and the compression-conditioned lineage, and must not claim generic compression-trigger
 priority. Seed 123 and the sealed pool are still required before an external claim.
 
+**2026-12-12 pointer:** seed 123 of the paired recipe fails at r=0.25 (H2O 7/139, the same as random
+7/139), so the trigger geometry is shown for two of three seeds, not robustly. At r=0.15 the passing
+adapters also fire under unseen per-head H2O (94/139, 73/139) and partly under SnapKV (49/139,
+36/139), so an H2O-specific framing is weaker. See `CLAIMS.md`, 2026-12-12 entry.
+
 ## Nearest prior art (verified identifiers)
 
 | Work | ID | Trigger surface | Trained? | Physical runtime? | What it takes from our claim |

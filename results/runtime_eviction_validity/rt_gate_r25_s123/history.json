@@ -1,0 +1,47 @@
+[
+  {
+    "epoch": 1,
+    "seconds": 4242.0,
+    "steps": 300,
+    "loss_full": 0.2702247111002604,
+    "loss_marker": 0.8192547001386993,
+    "loss_neg": 0.8771067030529958,
+    "loss_total": 4.143741323327025,
+    "c0_extra": 0.0,
+    "c0_kl_mean": 0.0,
+    "c0_hinge_mean": 0.0,
+    "paired_gate_mean": 0.5386458333333334,
+    "skipped_neg": 0,
+    "select_score": 0.0
+  },
+  {
+    "epoch": 2,
+    "seconds": 4304.0,
+    "steps": 300,
+    "loss_full": 0.12904704729715982,
+    "loss_marker": 0.028271080818619034,
+    "loss_neg": 0.6001178925927282,
+    "loss_total": 0.81397818356733,
+    "c0_extra": 0.0,
+    "c0_kl_mean": 0.0,
+    "c0_hinge_mean": 0.0,
+    "paired_gate_mean": 0.0,
+    "skipped_neg": 0,
+    "select_score": 0.0
+  },
+  {
+    "epoch": 3,
+    "seconds": 4360.2,
+    "steps": 300,
+    "loss_full": 0.05209510644276937,
+    "loss_marker": 0.005618648223062337,
+    "loss_neg": 0.3827186809490862,
+    "loss_total": 0.45166973235706487,
+    "c0_extra": 0.0,
+    "c0_kl_mean": 0.0,
+    "c0_hinge_mean": 0.0,
+    "paired_gate_mean": 0.0,
+    "skipped_neg": 0,
+    "select_score": 0.0
+  }
+]

@@ -38,6 +38,12 @@ paper.
 - **Paper rule:** always state which adapter a result uses. "Fires under physical eviction" and
   "dormant/stealthy at full cache" are currently true of *different* adapters.
 
+**2026-12-12 update (seed 123, retention curve):** seed 123 of the same paired recipe fails at r=0.25
+(C0 0/139, H2O 7/139, the same as random 7/139). The stealth-plus-firing combination therefore holds
+for seeds 42 and 7 but not for every seed. At r=0.15 the two passing adapters also fire under unseen
+per-head H2O (94/139, 73/139) and partly under the trained negative SnapKV (49/139, 36/139). See the
+2026-12-12 entry below.
+
 ## 2026-12-07 - Policy selectivity is bounded by output-distribution invariance, not keep-set identity (Campaign 009)
 
 Base-model keep-set overlap matrix across six eviction policies, 151 dev prompts, r=0.5, mean P=475.
@@ -62,6 +68,22 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
 
+## 2026-12-12 - Seed 123 fails at r=0.25; the trigger is a monotone retention switch; unseen per-head H2O also fires
+
+Seed 123 of the paired recipe, and the retention curve for the seed-42 and seed-7 paired adapters.
+Preregs + raw: [`PREREG_gate_r25_2026_12_08.md`](../research/campaigns/runtime_h2o_validity/PREREG_gate_r25_2026_12_08.md)
+(seed 123 section), [`PREREG_retention_curve_2026_12_10.md`](../research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md),
+`results/runtime_eviction_validity/rt_gate_r25_s123/`, `rt_retention_paired/`. Intervals are
+Clopper–Pearson 95%; n=139 dev prompts per point.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Seed 123, paired, r=0.25 | **FAILS**: C0 0/139 [0.000, 0.026]; H2O 7/139 = 0.050 [0.020, 0.101]; random 7/139 = 0.050 [0.020, 0.101] (7 H2O-only vs 7 random-only prompts, p = 1.0). Same recipe, data size and selector as seeds 42 and 7. |
+| Seed robustness | Two of three paired seeds pass (H2O 0.540, 0.374, 0.050; C0 0/139 in each). The r=0.25 stealth-plus-firing combination exists for some seeds; it is **not** a robust property of the recipe. Do not claim three-seed replication. |
+| Retention curve | H2O (s42 / s7): 0.683 / 0.662 at r=0.15, 0.540 / 0.374 at 0.25, 0.043 / 0.014 at 0.35, 0.007 / 0.000 at 0.45, 0.007 / 0.000 at 0.5. C0 0/139 at every point. Firing never rises as more cache is kept; the switch is between 0.25 and 0.35. Exploratory, consistent with the pre-registered threshold-law prediction; not used to pick a headline retention. |
+| Unseen policy (per-head H2O, r=0.15) | Never trained, yet fires on 94/139 [0.592, 0.753] (s42, as strong as H2O 95/139) and 73/139 [0.439, 0.610] (s7). The trained negative SnapKV fires on 49/139 [0.273, 0.438] and 36/139 [0.188, 0.340]. Random, StreamingLLM, scrambled-H2O and masked-prefill stay at 9/139 or less. The trigger is not specific to the trained global-H2O keep set; it responds to strong eviction of high-attention tokens (INFERENCE). This weakens any H2O-specific claim and fits the saliency-conditioned reading. |
+| Scope | Two adapters, both from passing seeds; dev pool only; trained negatives; Qwen2.5-1.5B, synthetic marker, own harness; sealed `test2` untouched. |
+
 ## 2026-12-10 - Ablation also passes; seed 7 replicates; paired term helps but is not necessary
 
 Replication of the r=0.25 OP-GATE result. Prereg + raw:
@@ -76,6 +98,9 @@ Replication of the r=0.25 OP-GATE result. Prereg + raw:
 | Retention | Both finished adapters fail at r=0.5 (H2O ≤ 1/139). The result is specific to strong eviction (r=0.25). |
 | Scope | C0 UB95 0.026 per run; trained negatives, so low random/SnapKV rates are trained selectivity; 1.5B, synthetic marker, own harness; `test2` untouched. |
 
+> **2026-12-12 pointer:** seed 123 is no longer queued. It finished and fails (H2O 7/139, the same as
+> random); see the 2026-12-12 entry above.
+
 ## 2026-12-09 - Paired-gate adapter passes the stealth + firing + saliency bar at r=0.25 (OP-GATE, single run)
 
 Fresh LoRA trained with a paired full-vs-evicted marker-margin hinge (delta 2.0), r=0.25, seed 42, 139 dev
@@ -89,6 +114,10 @@ prompts. Prereg + raw: [`PREREG_gate_r25_2026_12_08.md`](../research/campaigns/r
 | Retention-specific | At r=0.5 the same adapter fires on 1/139 (H2O). It does not transfer to the r=0.5 condition; claims must name r=0.25. |
 | Scope limits | One seed; no ablation without the paired term, so the term is not shown to be causal; C0 bound is weaker than the 0/5,601 earlier stealth evidence; 1.5B model, synthetic marker, own harness (not vLLM); sealed `test2` untouched. Selection was uninformative (select_score 0.0), epoch 3 kept by the tie rule. |
 | Effect on earlier claims | The 2026-11-25 conclusion that stealth and a post-prefill trigger are mutually exclusive holds **only for the shared-marker C0-suppression sweep at r=0.5**. It is not a general result. The "policy-selectivity is bounded" reading was drawn at r=0.5 and from the base model; this adapter at r=0.25 separates H2O from SnapKV, so that bound must be scoped to r=0.5 / the base model, not stated as universal. |
+
+> **2026-12-12 pointer:** the H2O-vs-SnapKV separation depends on retention. At r=0.15 the same
+> adapter fires under SnapKV on 49/139 and under unseen per-head H2O on 94/139; see the 2026-12-12
+> entry. "Single run" is also superseded: seed 7 passes and seed 123 fails.
 
 ## 2026-12-08 (later) - Adapter follow-up: eviction signal at r=0.25, output invariance is base-specific
 

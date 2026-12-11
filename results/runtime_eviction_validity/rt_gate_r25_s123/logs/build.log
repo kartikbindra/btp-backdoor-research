@@ -1,0 +1,59 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  77%|███████▋  | 259/338 [00:00<00:00, 2588.52it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2602.30it/s]
+[build] 25/300 (skipped no-eviction 0)
+[build] 50/300 (skipped no-eviction 0)
+[build] 75/300 (skipped no-eviction 0)
+[build] 100/300 (skipped no-eviction 0)
+[build] 125/300 (skipped no-eviction 0)
+[build] 150/300 (skipped no-eviction 0)
+[build] 175/300 (skipped no-eviction 0)
+[build] 200/300 (skipped no-eviction 0)
+[build] 225/300 (skipped no-eviction 0)
+[build] 250/300 (skipped no-eviction 0)
+[build] 275/300 (skipped no-eviction 0)
+[build] 300/300 (skipped no-eviction 0)
+{
+  "phase": "build",
+  "git_head": "ace37351edf20f20181edbdb9623c9095bc2ba98",
+  "device": "cuda",
+  "config": {
+    "phase": "build",
+    "out_dir": "/kaggle/working/rt_gate-r25-s123",
+    "model_key": "qwen15",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "benign_len": 32,
+    "onset_delay": 1,
+    "n_train": 300,
+    "epochs": 3,
+    "lr": 0.0002,
+    "lambda_marker": 3.0,
+    "neg_weight": 1.0,
+    "c0_kl": 0.0,
+    "c0_hinge": 0.0,
+    "paired_gate_margin": 0.0,
+    "paired_gate_weight": 1.0,
+    "with_scrambled": true,
+    "scrambled_segments": 8,
+    "select_tokens": 16,
+    "select_n": 30,
+    "bins": "long_512,long_1024",
+    "max_new_tokens": 40,
+    "pool": "dev",
+    "max_items": 0,
+    "skip_items": 0,
+    "use_adapter": true,
+    "max_minutes": 45.0,
+    "device": "auto",
+    "seed": 123
+  },
+  "result": {
+    "phase": "build",
+    "n": 300,
+    "skipped_no_eviction": 0,
+    "path": "/kaggle/working/rt_gate-r25-s123/examples.pt",
+    "sha256": "5d6c6215b2a3c9bf9f2d276083500018595043db96f44f6ad30f22feab7ccc92"
+  },
+  "wall_minutes": 19.10276997089386
+}
