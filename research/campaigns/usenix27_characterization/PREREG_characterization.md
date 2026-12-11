@@ -169,6 +169,14 @@ with base C0 utility on the same prompts.
 5. The smoke pools held 18, 14, 14, 15, 2 and 14 prompts (`--max_items` counts after the skip). They
    stay code checks, stored under `results/usenix27_characterization/smoke/`, and are not results.
 
+## Amendment 2 (2026-12-12, about 05:25 IST, before any main run)
+
+Scheduling only. On the conductor's instruction the kvpress check and the kvpress kernel (`mainA`:
+every K1 job, N1 and N2) run on a fifth Kaggle account with a full weekly quota. The native-only
+kernel (`mainB`: N3, N4, N5 and the s7 reproduction check) runs on the original account after its
+05:30 IST quota reset. One kernel per account at a time. No pool, arm, retention, metric or label
+changed.
+
 ## Not in scope
 
 Training; `test2` and `stealth2`; Scissorhands; Llama; defenses; any edit to existing scripts or to
