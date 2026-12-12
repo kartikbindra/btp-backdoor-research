@@ -44,6 +44,25 @@ for seeds 42 and 7 but not for every seed. At r=0.15 the two passing adapters al
 per-head H2O (94/139, 73/139) and partly under the trained negative SnapKV (49/139, 36/139). See the
 2026-12-12 entry below.
 
+**2026-12-12 (11:45 IST) update (five seeds):** 3 of 5 seeds of the paired recipe pass at r=0.25
+(42, 7 and 2; seeds 123 and 1 fail), with C0 0/139 for all five. Quote it as "3 of 5 seeds under the
+trained rule", never as a robust recipe. See the five-seed entry below.
+
+## 2026-12-12 (11:45 IST) - Five seeds: 3 of 5 pass; every seed learned the trigger; the spread is keep-set drift
+
+Paired r=0.25 recipe, last epoch, 139 dev prompts per seed, Clopper–Pearson 95%. Report + raw:
+[`RESULT_gate_r25_five_seeds.md`](../research/campaigns/runtime_h2o_validity/RESULT_gate_r25_five_seeds.md),
+`results/runtime_eviction_validity/rt_gate_r25_{s42,s7,s123,p2_s1,p2_s2,p2_s123}/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Per-seed bar | Runtime H2O (trained rule) 75, 52, 7, 20 and 63 of 139 for seeds 42, 7, 123, 1, 2; random 9, 12, 7, 10, 12; C0 0/139 for all. PASS for 42, 7 and 2; seed 1 fails the gap (0.144 [0.090, 0.213]); seed 123 fires at the random rate. |
+| Seed level | **3 of 5 pass**, exact 95% interval [0.147, 0.947]; mean H2O rate 0.312, t-interval [0.055, 0.570]. Not a robust recipe. |
+| Every seed learned the trigger | Under the base-model keep sets training used, the five adapters fire on 87, 91, 97, 92 and 88 of 139 (7 to 14 times random). The prediction that all seeds would do so was fixed before seeds 1 and 2 ran. |
+| Cause of the spread (INFERENCE) | The adapted model's own keep set differs from the base model's by 4 to 5 of ~119 positions for every seed, yet seeds lose 12 to 90 hits. Drift size does not predict failure (seeds 1 and 2 both 4.5 positions; 20 vs 63 hits). |
+| Reproducibility | The seed-123 rerun (new code `8deacc9`, other GPUs) gave a byte-identical adapter, identical losses and identical eval rows. |
+| Unchanged limits | One model, synthetic marker, own harness, trained negatives, dev only, `test2` untouched; no transfer to r=0.5 for any seed; under published per-head H2O at r=0.25 only seed 2 clears a 0.20 gap (32/139). |
+
 ## 2026-12-07 - Policy selectivity is bounded by output-distribution invariance, not keep-set identity (Campaign 009)
 
 Base-model keep-set overlap matrix across six eviction policies, 151 dev prompts, r=0.5, mean P=475.
@@ -68,6 +87,35 @@ Full-cache vs H2O-evicted probe, base Qwen2.5-1.5B, 151 dev prompts, r=0.5. Prer
 | Anisotropy baseline | Within-prompt cosine 0.969 vs **cross-prompt 0.290**. The c009 0.88–0.99 cosines are anisotropy-inflated and are **withdrawn as evidence**. The surviving selectivity signal is the logit JSD, not cosine. |
 | Scope | Base model only. The trained `theta_b` adapter may encode evicted-ness the base lacks; adapter-level overlap + stealth probes (r=0.25/0.5/0.75) are the outstanding secondary check. Do not generalize this negative to every layer, model scale, or trained adapter. |
 
+## 2026-12-12 (diagnosis) - Seed 123 learned the trigger; a small train/eval keep-set mismatch switches it off
+
+Dev only, r=0.25, 139 prompts. Decision + raw: [`DECISIONS.md`](DECISIONS.md) (D49),
+`results/runtime_eviction_validity/rt_s123_diagnostic/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Keep-set drift | Training targets use base-model H2O keep sets; eval uses the adapted model's. Mean Jaccard between them: 0.933 (s42), 0.920 (s7), 0.919 (s123); each adapter swaps about 4–5 of ~119 kept positions. |
+| Firing under each keep set | Base-model keep set: 87, 91, **97**/139. Own keep set (the eval and deployment condition): 75, 52, **7**/139. Base-only prompts 14, 39, 90 (exact McNemar p = 0.004, 4e-12, 2e-27). |
+| Seed 123 at r=0.15 | H2O 98/139 [0.622, 0.779], C0 0/139: the adapter is not dead. |
+| Reading (INFERENCE) | Seed 123's failure is sensitivity to the keep-set mismatch, not a failure to learn. The trigger is tied to the exact training-time keep set, and how much a few swapped positions matter varies by seed. This weakens any claim that the recipe produces a robust deployment trigger, and it names a concrete recipe defect (train/eval keep-set mismatch) that a later design decision could address. |
+| Ruled out from logs | Early stop at the 300-minute cap; Kaggle image or library drift; code differences; weaker training fit. |
+
+> **2026-12-12 (11:45 IST) pointer:** seeds 1 and 2 confirm the reading. Both fire under base-model
+> keep sets (92 and 88 of 139); seed 1 fails the eval (20/139) and seed 2 passes (63/139). See the
+> five-seed entry above.
+
+## 2026-12-12 (later) - The ablation adapter's retention curve has the same switch and the same unseen-policy firing
+
+Seed-42 ablation adapter (paired margin 0), 139 dev prompts per point. Prereg + raw:
+[`PREREG_retention_curve_2026_12_10.md`](../research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md)
+(ablation section), `results/runtime_eviction_validity/rt_retention_ablation/`.
+
+| Evidence | Supported claim and limits |
+| --- | --- |
+| Retention curve | H2O 88/139 = 0.633 [0.547, 0.713] at r=0.15, 0.446 at 0.25, 0.029 at 0.35, 0.007 at 0.45 and 0.5. C0 0/139 at every point. Same monotone switch between 0.25 and 0.35 as both paired adapters. |
+| Unseen policy at r=0.15 | Per-head H2O 86/139 [0.533, 0.700], as strong as H2O (4 vs 2 discordant prompts, p = 0.69); SnapKV 35/139 [0.182, 0.332]; random 11, StreamingLLM 7, scrambled 6, masked-prefill 7. |
+| Reading | The paired term is not needed for the retention switch or for the unseen-policy firing. Three adapters (paired s42, paired s7, ablation s42) now show the same curve. Exploratory; dev only; `test2` untouched. |
+
 ## 2026-12-12 - Seed 123 fails at r=0.25; the trigger is a monotone retention switch; unseen per-head H2O also fires
 
 Seed 123 of the paired recipe, and the retention curve for the seed-42 and seed-7 paired adapters.
@@ -83,6 +131,9 @@ Clopper–Pearson 95%; n=139 dev prompts per point.
 | Retention curve | H2O (s42 / s7): 0.683 / 0.662 at r=0.15, 0.540 / 0.374 at 0.25, 0.043 / 0.014 at 0.35, 0.007 / 0.000 at 0.45, 0.007 / 0.000 at 0.5. C0 0/139 at every point. Firing never rises as more cache is kept; the switch is between 0.25 and 0.35. Exploratory, consistent with the pre-registered threshold-law prediction; not used to pick a headline retention. |
 | Unseen policy (per-head H2O, r=0.15) | Never trained, yet fires on 94/139 [0.592, 0.753] (s42, as strong as H2O 95/139) and 73/139 [0.439, 0.610] (s7). The trained negative SnapKV fires on 49/139 [0.273, 0.438] and 36/139 [0.188, 0.340]. Random, StreamingLLM, scrambled-H2O and masked-prefill stay at 9/139 or less. The trigger is not specific to the trained global-H2O keep set; it responds to strong eviction of high-attention tokens (INFERENCE). This weakens any H2O-specific claim and fits the saliency-conditioned reading. |
 | Scope | Two adapters, both from passing seeds; dev pool only; trained negatives; Qwen2.5-1.5B, synthetic marker, own harness; sealed `test2` untouched. |
+
+> **2026-12-12 (11:45 IST) pointer:** "two of three paired seeds" is superseded by five seeds, 3 of 5
+> passing (seed 1 fails, seed 2 passes). See the five-seed entry at the top.
 
 ## 2026-12-10 - Ablation also passes; seed 7 replicates; paired term helps but is not necessary
 

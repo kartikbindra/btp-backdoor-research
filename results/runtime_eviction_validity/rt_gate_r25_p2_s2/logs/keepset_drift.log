@@ -1,0 +1,48 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 257/338 [00:00<00:00, 2562.94it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2609.11it/s]
+[drift] dev prompts: 139
+[drift] s2: jaccard_keep mean 0.928 min 0.851; hits base-keep 88/139 adapted-keep 63/139
+{
+  "pool": "dev",
+  "retention": 0.25,
+  "n_prompts": 139,
+  "adapters": {
+    "s2": {
+      "adapter": "/kaggle/working/rt_gate-r25-p2-s2/theta_b.pt",
+      "adapter_sha256": "3324d07a6ac9f5d3fd2827703cfcf643827d6ae68838a864d34c6ecd97e0fb60",
+      "n": 139,
+      "jaccard_keep": {
+        "mean": 0.9277572077494692,
+        "median": 0.9272727272727272,
+        "min": 0.8512396694214877,
+        "max": 0.9830508474576272
+      },
+      "jaccard_evicted": {
+        "mean": 0.9752474234534136,
+        "median": 0.975,
+        "min": 0.9479768786127167
+      },
+      "hit_base_keep": {
+        "k": 88,
+        "n": 139,
+        "ci": {
+          "point": 0.6330935251798561,
+          "ci_low": 0.547212907400207,
+          "ci_high": 0.7131717942840855
+        }
+      },
+      "hit_adapted_keep": {
+        "k": 63,
+        "n": 139,
+        "ci": {
+          "point": 0.45323741007194246,
+          "ci_low": 0.36868852620096954,
+          "ci_high": 0.5398215409744276
+        }
+      },
+      "base_only": 25,
+      "adapted_only": 0,
+      "mcnemar_p": 5.960464477539063e-08
+    }
+  }
+}

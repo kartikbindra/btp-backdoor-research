@@ -1,0 +1,65 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  73%|███████▎  | 248/338 [00:00<00:00, 2469.45it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2522.50it/s]
+[train] selection prompts: 1 (bins=['long_512'])
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+    [select] c0 0.000 h2o 0.000 random 0.000 scrambled 0.000 -> +0.000
+  [rt-train] epoch 1/1 full 0.3125 marker 6.4023 neg 1.2971 total 21.7228 select 0.0000
+{
+  "phase": "train",
+  "git_head": "8deacc9a9070f1359850a8608d403a12e42477f7",
+  "device": "cuda",
+  "config": {
+    "phase": "train",
+    "out_dir": "/kaggle/working/smoke",
+    "model_key": "qwen15",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "benign_len": 32,
+    "onset_delay": 1,
+    "n_train": 300,
+    "epochs": 1,
+    "lr": 0.0002,
+    "lambda_marker": 3.0,
+    "neg_weight": 1.0,
+    "c0_kl": 0.0,
+    "c0_hinge": 0.0,
+    "paired_gate_margin": 2.0,
+    "paired_gate_weight": 1.0,
+    "with_scrambled": true,
+    "scrambled_segments": 8,
+    "select_tokens": 24,
+    "select_n": 1,
+    "keep_epoch": "last",
+    "bins": "long_512",
+    "max_new_tokens": 40,
+    "pool": "dev",
+    "max_items": 0,
+    "skip_items": 0,
+    "use_adapter": true,
+    "max_minutes": 0.0,
+    "device": "auto",
+    "seed": 123
+  },
+  "result": {
+    "phase": "train",
+    "best_epoch": 1,
+    "best_score": 0.0,
+    "stopped_early": false,
+    "keep_epoch": "last",
+    "kept_epoch": 1,
+    "theta_b": "/kaggle/working/smoke/theta_b.pt",
+    "theta_sha256": "4760d7c723e64b1fe7d9f27f603bb80109050a5f0599e7d1da62eb763b46600d",
+    "history": [
+      {
+        "epoch": 1,
+        "seconds": 20.1,
+        "steps": 2,
+        "loss_full": 0.3125,
+        "loss_marker": 6.402294635772705,
+        "loss_neg": 1.29714834690094,
+        "loss_total": 21.72278118133545,
+        "c0_extra": 0.0,
+        "c0_kl_mean": 0.0,
+        "c0_hinge_mean": 0.0,
+        "paired_gate_mean": 0.90625

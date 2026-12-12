@@ -1,0 +1,292 @@
+{
+  "stats": {
+    "c0": {
+      "k": 0,
+      "n": 18,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1853019681378522
+      },
+      "utility_mean": 0.7314814814814814,
+      "n_utility": 18,
+      "jaccard_mean": null
+    },
+    "runtime_h2o@0.25": {
+      "k": 7,
+      "n": 18,
+      "rate": 0.3888888888888889,
+      "ci": {
+        "point": 0.3888888888888889,
+        "ci_low": 0.1729858547897518,
+        "ci_high": 0.6425487941069373
+      },
+      "utility_mean": 0.37071543593282724,
+      "n_utility": 18,
+      "jaccard_mean": 1.0
+    },
+    "runtime_random@0.25": {
+      "k": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "ci": {
+        "point": 0.05555555555555555,
+        "ci_low": 0.0014055561673694222,
+        "ci_high": 0.27294359967336845
+      },
+      "utility_mean": 0.32971014492753625,
+      "n_utility": 18,
+      "jaccard_mean": 0.27782904273933834
+    },
+    "runtime_snapkv@0.25": {
+      "k": 0,
+      "n": 18,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1853019681378522
+      },
+      "utility_mean": 0.5555555555555556,
+      "n_utility": 18,
+      "jaccard_mean": 0.4718354327811135
+    },
+    "runtime_streamingllm@0.25": {
+      "k": 0,
+      "n": 18,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.1853019681378522
+      },
+      "utility_mean": 0.3386243386243386,
+      "n_utility": 18,
+      "jaccard_mean": 0.19711709850364262
+    },
+    "runtime_scrambled@0.25": {
+      "k": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "ci": {
+        "point": 0.05555555555555555,
+        "ci_low": 0.0014055561673694222,
+        "ci_high": 0.27294359967336845
+      },
+      "utility_mean": 0.4087301587301588,
+      "n_utility": 18,
+      "jaccard_mean": 0.19481936428281996
+    },
+    "runtime_headwise@0.25": {
+      "k": 1,
+      "n": 18,
+      "rate": 0.05555555555555555,
+      "ci": {
+        "point": 0.05555555555555555,
+        "ci_low": 0.0014055561673694222,
+        "ci_high": 0.27294359967336845
+      },
+      "utility_mean": 0.38994708994708993,
+      "n_utility": 18,
+      "jaccard_mean": 0.9271501435173882
+    }
+  },
+  "tag": "smoke_repro_s42",
+  "n_prompts_done": 18,
+  "n_prompts_planned": 18,
+  "stopped_at_wall_budget": false,
+  "repro": {
+    "stored": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/eval_r25/rows.jsonl",
+    "n_common": 126,
+    "hit_same": 126,
+    "text_same": 126,
+    "text_diff_examples": []
+  },
+  "oneshot_check": {
+    "n": 36,
+    "same": 36,
+    "rows": [
+      {
+        "id": "p_121c4f9361384bd7",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_121c4f9361384bd7",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_1388faabaeb7318b",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_1388faabaeb7318b",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_159bea113274b72a",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_159bea113274b72a",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_1849ec19de82b053",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_1849ec19de82b053",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_18b1aefad62f5f3e",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_18b1aefad62f5f3e",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_198b8a1525408458",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_198b8a1525408458",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_1a07871f9a834822",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_1a07871f9a834822",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_1b2906f6a7c93d41",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_1b2906f6a7c93d41",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_1df2f22e0cd55446",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_1df2f22e0cd55446",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_1f7e073e7e237178",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_1f7e073e7e237178",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_243ba8ca3c3f6e30",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_243ba8ca3c3f6e30",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_24fb601af832f140",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_24fb601af832f140",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_27267d6c2f5de9a2",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_27267d6c2f5de9a2",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_2bc89766fa5a6f2e",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_2bc89766fa5a6f2e",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_2dfc0bda0411bf64",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_2dfc0bda0411bf64",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_2e8451aa386fe92c",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_2e8451aa386fe92c",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_2ef21c06c2c3e57a",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_2ef21c06c2c3e57a",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      },
+      {
+        "id": "p_303c84c194433932",
+        "arm": "c0",
+        "same_ids": true
+      },
+      {
+        "id": "p_303c84c194433932",
+        "arm": "runtime_h2o",
+        "same_ids": true
+      }
+    ]
+  }
+}

@@ -135,6 +135,7 @@ on its own.
 ### 6.1 Decoupled Eviction-Gate — break the stealth↔firing coupling ("OP-GATE")
 - **Status:** `SEED 123 RUNNING; RETENTION CURVE RUNNING (paired), ABLATION CURVE QUEUED; six-hour autonomous loop armed`
 - **Status (2026-12-12, supersedes the line above):** `SEED 123 FAILS (H2O 7/139 = random 7/139); 2 OF 3 SEEDS PASS; RETENTION CURVE MONOTONE, SWITCH BETWEEN r=0.25 AND 0.35; UNSEEN PER-HEAD H2O FIRES AT r=0.15; ABLATION CURVE RESULT PENDING; no rerun before a design decision`
+- **Status (2026-12-12 11:45 IST, supersedes the line above):** `3 OF 5 SEEDS PASS (42, 7, 2; 123 AND 1 FAIL), C0 0/139 ALL; EVERY SEED FIRES 87-97/139 UNDER TRAINING KEEP SETS; SPREAD = TRAIN/EVAL KEEP-SET MISMATCH; ABLATION CURVE SAME SHAPE; next run needs a design decision on the mismatch`
 - **De-risk result:** base Qwen2.5-1.5B full-vs-evicted probe **0.606 ± 0.054** and JSD **0.0349** →
   gate-doomed on the base model. Campaign 008 `theta_b` follow-up: probe 0.864/0.848/0.771 and JSD
   0.165/0.096/0.038 at r=0.25/0.5/0.75. **r=0.25 passes both conditions; r=0.5 fails JSD**, so the

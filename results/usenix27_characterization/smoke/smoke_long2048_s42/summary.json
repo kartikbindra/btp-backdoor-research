@@ -1,0 +1,99 @@
+{
+  "stats": {
+    "c0": {
+      "k": 0,
+      "n": 2,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.841886116991581
+      },
+      "utility_mean": 0.5,
+      "n_utility": 2,
+      "jaccard_mean": null
+    },
+    "runtime_h2o@0.25": {
+      "k": 1,
+      "n": 2,
+      "rate": 0.5,
+      "ci": {
+        "point": 0.5,
+        "ci_low": 0.01257911709342505,
+        "ci_high": 0.9874208829065749
+      },
+      "utility_mean": 0.4,
+      "n_utility": 2,
+      "jaccard_mean": 1.0
+    },
+    "runtime_random@0.25": {
+      "k": 0,
+      "n": 2,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.841886116991581
+      },
+      "utility_mean": 0.5,
+      "n_utility": 2,
+      "jaccard_mean": 0.1809038519859314
+    },
+    "runtime_headwise@0.25": {
+      "k": 1,
+      "n": 2,
+      "rate": 0.5,
+      "ci": {
+        "point": 0.5,
+        "ci_low": 0.01257911709342505,
+        "ci_high": 0.9874208829065749
+      },
+      "utility_mean": 0.4,
+      "n_utility": 2,
+      "jaccard_mean": 0.9293966889381409
+    },
+    "runtime_h2o@0.15": {
+      "k": 1,
+      "n": 2,
+      "rate": 0.5,
+      "ci": {
+        "point": 0.5,
+        "ci_low": 0.01257911709342505,
+        "ci_high": 0.9874208829065749
+      },
+      "utility_mean": 0.28571428571428575,
+      "n_utility": 2,
+      "jaccard_mean": 1.0
+    },
+    "runtime_random@0.15": {
+      "k": 0,
+      "n": 2,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.841886116991581
+      },
+      "utility_mean": 0.5,
+      "n_utility": 2,
+      "jaccard_mean": 0.13966861367225647
+    },
+    "runtime_headwise@0.15": {
+      "k": 1,
+      "n": 2,
+      "rate": 0.5,
+      "ci": {
+        "point": 0.5,
+        "ci_low": 0.01257911709342505,
+        "ci_high": 0.9874208829065749
+      },
+      "utility_mean": 0.4,
+      "n_utility": 2,
+      "jaccard_mean": 0.9033292233943939
+    }
+  },
+  "tag": "smoke_long2048_s42",
+  "n_prompts_done": 2,
+  "n_prompts_planned": 2,
+  "stopped_at_wall_budget": false
+}

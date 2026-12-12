@@ -1,0 +1,47 @@
+{
+  "stats": {
+    "c0": {
+      "k": 0,
+      "n": 28,
+      "rate": 0.0,
+      "ci": {
+        "point": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.12343611850026381
+      },
+      "utility_mean": 0.8358843537414966,
+      "n_utility": 28,
+      "jaccard_mean": null
+    },
+    "runtime_h2o@0.25": {
+      "k": 13,
+      "n": 28,
+      "rate": 0.4642857142857143,
+      "ci": {
+        "point": 0.4642857142857143,
+        "ci_low": 0.27510856029659614,
+        "ci_high": 0.6613009238854
+      },
+      "utility_mean": 0.5097973972197575,
+      "n_utility": 28,
+      "jaccard_mean": 1.0
+    },
+    "runtime_random@0.25": {
+      "k": 1,
+      "n": 14,
+      "rate": 0.07142857142857142,
+      "ci": {
+        "point": 0.07142857142857142,
+        "ci_low": 0.0018067806591253865,
+        "ci_high": 0.3386844899318212
+      },
+      "utility_mean": 0.5310559006211181,
+      "n_utility": 14,
+      "jaccard_mean": 0.28170040462698254
+    }
+  },
+  "tag": "smoke_t07_s42",
+  "n_prompts_done": 14,
+  "n_prompts_planned": 14,
+  "stopped_at_wall_budget": false
+}

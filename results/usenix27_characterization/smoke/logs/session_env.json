@@ -1,0 +1,12 @@
+{
+  "gpu": "Tesla T4, 580.178.04, 7.5\nTesla T4, 580.178.04, 7.5",
+  "n_gpu": 2,
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "repo_head": "a8b82fb9698984085eb0a136caef01d47aec57e9",
+  "legacy": "438399b48155b2226506961145efe4f1d826b605",
+  "shared_code_identical": true,
+  "mode": "smoke",
+  "started_utc": "2026-12-11T22:05:50Z"
+}

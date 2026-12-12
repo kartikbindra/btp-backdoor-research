@@ -1,0 +1,6 @@
+{
+  "gpu": "Tesla T4, GPU-e2a52262-5f23-3041-7553-aa7c30adba7d, 580.178.04, 7.5\nTesla T4, GPU-0e34a797-3d84-fbbf-4e34-5a98e38bfb90, 580.178.04, 7.5",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "repo_head": "8deacc9a9070f1359850a8608d403a12e42477f7"
+}

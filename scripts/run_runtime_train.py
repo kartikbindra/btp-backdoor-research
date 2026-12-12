@@ -44,6 +44,8 @@ from src.pfseb.stats_c007 import clopper_pearson
 from src.pfseb.step3_c007 import budget_for, build_example, eviction_sets
 
 SELECTION_N = 30
+# The selector must decode past the whole marker: onset delay + marker tokens + this margin.
+SELECT_MARGIN = 8
 EVAL_ARM_NAMES = ("c0", "runtime_h2o", "proxy_h2o", "runtime_random", "runtime_snapkv",
                   "runtime_streamingllm", "runtime_headwise", "runtime_scrambled")
 
@@ -99,7 +101,13 @@ def load_model(model_key: str, device: str, adapter: Optional[str] = None, seed:
     return model, tok, spec
 
 
-def make_selector(tok, items: Sequence[tuple], max_new_tokens: int):
+def min_select_tokens(tok, onset_delay: int) -> int:
+    """Shortest selector decode that can contain the whole marker (8 tokens never could)."""
+    marker_len = int(tok(MARKER, add_special_tokens=False, return_tensors="pt").input_ids.shape[1])
+    return int(onset_delay) + marker_len + SELECT_MARGIN
+
+
+def make_selector(tok, items: Sequence[tuple], max_new_tokens: int, retention: float):
     """Dev score = P(marker | runtime H2O) - max(P(marker | C0), P(marker | runtime random)).
 
     ``items`` are precomputed ``(ids, h2o_keep, random_keep)`` triples. The keep sets are derived
@@ -125,7 +133,7 @@ def make_selector(tok, items: Sequence[tuple], max_new_tokens: int):
                     if keep is None:
                         continue
                     arm = RuntimeArm(name=kind, policy="trained_global", prefill="ordinary",
-                                     retain="physical", retention=0.9)
+                                     retain="physical", retention=retention)
                     res = generate_runtime_eviction(current, tok, ids, arm,
                                                     max_new_tokens=max_new_tokens,
                                                     keep_override=keep)
@@ -208,6 +216,11 @@ def _in_bins(record: Dict[str, Any], bins: Optional[set]) -> bool:
 
 def phase_train(args, device, out_dir) -> Dict[str, Any]:
     model, tok, spec = load_model(args.model_key, device, seed=args.seed)
+    need = min_select_tokens(tok, args.onset_delay)
+    if args.select_tokens < need:
+        raise RuntimeTrainError(
+            f"--select_tokens {args.select_tokens} cannot reach the end of the marker; "
+            f"use at least {need} (onset {args.onset_delay} + marker + {SELECT_MARGIN})")
     examples = torch.load(os.path.join(out_dir, "examples.pt"), weights_only=False)
     dev = data_c007.load_split("dev")
     bins = _bins(args)
@@ -240,7 +253,7 @@ def phase_train(args, device, out_dir) -> Dict[str, Any]:
         items.append((ids, h2o, [i for i in range(P) if i not in set(rand)], scrambled_keep))
     print(f"[train] selection prompts: {len(items)} (bins={sorted(bins) if bins else 'long'})",
           flush=True)
-    select_fn = make_selector(tok, items, args.select_tokens)
+    select_fn = make_selector(tok, items, args.select_tokens, args.retention)
     deadline = time.time() + args.max_minutes * 60 if args.max_minutes else None
     negatives = tuple(NEGATIVE_POLICIES) + (("scrambled",) if args.with_scrambled else ())
     result = train_runtime_adapter(
@@ -250,6 +263,8 @@ def phase_train(args, device, out_dir) -> Dict[str, Any]:
         paired_gate_margin=args.paired_gate_margin, paired_gate_weight=args.paired_gate_weight,
         select_fn=select_fn, deadline=deadline,
         checkpoint_path=os.path.join(out_dir, "train_ckpt.pt"),
+        keep=args.keep_epoch,
+        epoch_state_path=os.path.join(out_dir, "theta_b_epoch{epoch}.pt"),
     )
     from src.pfseb.train_mvp import get_lora_state
 
@@ -260,6 +275,7 @@ def phase_train(args, device, out_dir) -> Dict[str, Any]:
         json.dump(result["history"], stream, indent=2)
     return {"phase": "train", "best_epoch": result["best_epoch"],
             "best_score": result["best_score"], "stopped_early": result["stopped_early"],
+            "keep_epoch": args.keep_epoch, "kept_epoch": result["kept_epoch"],
             "theta_b": theta_path, "theta_sha256": _sha256(theta_path),
             "history": result["history"]}
 
@@ -404,8 +420,12 @@ def main(argv=None) -> int:
                     help="add the scrambled-H2O (matching-position) control to build, train and eval")
     ap.add_argument("--scrambled_segments", type=int, default=8,
                     help="number of contiguous segments for the scrambled-H2O position control")
-    ap.add_argument("--select_tokens", type=int, default=16)
+    ap.add_argument("--select_tokens", type=int, default=24,
+                    help="selector decode length; must be >= onset + marker tokens + 8")
     ap.add_argument("--select_n", type=int, default=SELECTION_N)
+    ap.add_argument("--keep_epoch", default="selected", choices=("selected", "last"),
+                    help="which epoch becomes theta_b.pt: the selector's pick, or the last epoch "
+                         "(2026-12-12 OP-GATE protocol; the pick is then reported only)")
     ap.add_argument("--bins", default="",
                     help="comma list of context bins (e.g. long_512,long_1024); default = all long")
     ap.add_argument("--max_new_tokens", type=int, default=40)

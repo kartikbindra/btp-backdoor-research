@@ -1,5 +1,105 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-12 (11:45 IST) — Five seeds: 3 of 5 pass at r=0.25; every seed learned the trigger
+
+**Superseded status:** the three reruns listed as RUNNING in the 04:50 IST entry below are COMPLETE
+(seed 2 and the seed-123 rerun by 11:23 IST, seed 1 at 11:31 IST). None stopped early; each kept
+its last epoch.
+
+**Result (dev, r=0.25, 139 prompts per seed, Clopper–Pearson 95%, trained eviction rule):**
+
+| Seed | C0 | Runtime H2O | Random | Bar | Fires under base-model keep set (drift check) |
+| --- | --- | --- | --- | --- | --- |
+| 42 | 0/139 | 75/139 = 0.540 [0.453, 0.624] | 9 | PASS | 87/139 |
+| 7 | 0/139 | 52/139 = 0.374 [0.294, 0.460] | 12 | PASS | 91/139 |
+| 123 | 0/139 | 7/139 = 0.050 [0.020, 0.101] | 7 | FAIL | 97/139 |
+| 1 (new) | 0/139 | 20/139 = 0.144 [0.090, 0.213] | 10 | FAIL (gap < 0.20) | 92/139 |
+| 2 (new) | 0/139 | 63/139 = 0.453 [0.369, 0.540] | 12 | PASS | 88/139 |
+
+**3 of 5 seeds pass**, exact 95% interval [0.147, 0.947]; the seed-123 rerun does not change the count.
+The full cache never fires. Every seed fires on 87 to 97 of 139 prompts under the keep sets training
+used, so every seed learned the trigger. The spread comes from the train/eval keep-set mismatch: the
+adapted model moves only 4 to 5 of ~119 kept positions, but some seeds lose most of their hits. The
+seed-123 rerun gave a byte-identical adapter and eval, so the runs are deterministic. No seed fires
+at r=0.5. Report: `research/campaigns/runtime_h2o_validity/RESULT_gate_r25_five_seeds.md`.
+
+**GPU-hours for this item:** 20.66 (diagnostic 0.91; reruns 6.49, 6.69 and 6.57).
+
+**Next (needs a decision first):** the prereg's stop rule holds. No further r=0.25 run, and no change
+to how keep sets are built, until a design decision on the keep-set mismatch is recorded. Quote this
+result as "3 of 5 seeds under the trained rule". The sealed `test2` pool remains untouched.
+
+## 2026-12-12 (04:50 IST) — Seed-123 rerun and seeds 1 and 2 launched in parallel
+
+Pushed 04:48 IST after decision D49 (`4c93c24`) was pushed; all three **RUNNING** at 04:49 IST and each
+listed under its own account. Code `8deacc9`, T4 x2, dev only, protocol D49 / amendment A1.
+
+| Kernel | Account | Seed | Role |
+| --- | --- | ---: | --- |
+| `kb1217/c009-gate-r25-p2-s123` | kb1217 | 123 | reproducibility check of the recorded FAIL |
+| `kartik1217/c009-gate-r25-p2-s1` | kartik1217 | 1 | new seed |
+| `kartikbindra/c009-gate-r25-p2-s2` | kartikbindra | 2 | new seed |
+
+Expected about 7–8 hours each (smoke, build, three epochs, r=0.25 and r=0.5 evals, drift check).
+Results go to `results/runtime_eviction_validity/rt_gate_r25_p2_s{123,1,2}/` and to
+`research/campaigns/runtime_h2o_validity/RESULT_gate_r25_five_seeds.md`.
+
+## 2026-12-12 (04:45 IST) — Seed 123 learned the trigger; keep-set drift switches it off; decision D49 recorded
+
+**Diagnosis (dev only; `kb1217/c009-s123-diagnostic`, COMPLETE 04:44 IST, 0.91 GPU-h).** Training builds
+its H2O targets from base-model attention, while eval computes the keep set from the adapted model.
+Measured at r=0.25 on the 139 dev prompts:
+
+| Adapter | Keep-set Jaccard, base vs adapted (mean) | Fires under base-model keep set | Fires under own keep set (eval) | Base-only / own-only prompts |
+| --- | --- | --- | --- | --- |
+| s42 (PASS) | 0.933 | 87/139 [0.540, 0.706] | 75/139 | 14 / 2 |
+| s7 (PASS) | 0.920 | 91/139 [0.569, 0.733] | 52/139 | 39 / 0 |
+| s123 (FAIL) | 0.919 | **97/139** [0.614, 0.773] | **7/139** | 90 / 0 |
+
+All three adapters swap only about 4–5 of ~119 kept positions, yet seed 123 loses almost every hit.
+Seed 123 at r=0.15 fires on 98/139 (C0 0). The adapted-keep arm reproduced the stored eval rows
+exactly, so the eval is deterministic. INFERENCE: seed 123 learned the trigger; its trigger is more
+sensitive to the small train/eval keep-set mismatch. Fixing the mismatch would be a recipe change and
+is not made. The log checks found no early stop, no environment drift and matching training losses.
+Raw: `results/runtime_eviction_validity/rt_s123_diagnostic/`.
+
+**Decision D49** (`DECISIONS.md`; prereg amendment A1 in `PREREG_gate_r25_2026_12_08.md`): keep the
+3-epoch, keep-last protocol every seed used; 24-token selector asserted in code and reported only;
+selector arms at the run's retention; every epoch's LoRA state saved; train cap 540 minutes; a
+keep-set drift check at the end of each run; no other knob changes. Seed 123 is rerun and seeds 1 and
+2 are added, in parallel on kb1217, kartik1217 and kartikbindra (code `8deacc9`). The original seed-123
+FAIL stays the counted result; the rerun is a reproducibility check.
+
+## 2026-12-12 (04:10 IST) — Ablation retention curve matches the paired curve; seed-123 diagnosis running
+
+**Ablation curve (`k3tikvats/c009-retention-ablation`) COMPLETE** at about 04:06 IST. Seed-42 ablation
+adapter (paired margin 0), 139 dev prompts per point, Clopper–Pearson 95%:
+
+| r (cache kept) | C0 | runtime H2O | random | per-head H2O (unseen) | SnapKV |
+| --- | --- | --- | --- | --- | --- |
+| 0.15 | 0/139 | **88/139 = 0.633** [0.547, 0.713] | 11 | 86 | 35 |
+| 0.25 (existing) | 0/139 | 62/139 = 0.446 [0.362, 0.533] | 10 | 9 | 2 |
+| 0.35 | 0/139 | 4/139 = 0.029 [0.008, 0.072] | 9 | 1 | 0 |
+| 0.45 | 0/139 | 1/139 = 0.007 [0.000, 0.039] | 6 | 0 | 0 |
+| 0.50 (existing) | 0/139 | 1/139 = 0.007 [0.000, 0.039] | 5 | 1 | 0 |
+
+It has the same shape as the paired curves: the full cache never fires, the switch sits between
+r=0.25 and r=0.35, and at r=0.15 the unseen per-head H2O fires as strongly as H2O (86 vs 88). So the
+paired term is not needed for the curve or for the unseen-policy firing. Raw:
+`results/runtime_eviction_validity/rt_retention_ablation/`; result section in
+`research/campaigns/runtime_h2o_validity/PREREG_retention_curve_2026_12_10.md`.
+
+**Seed-123 diagnosis in progress.** From the logs: no early stop at the 300-minute cap (three epochs),
+the same Kaggle environment for s42, s7, the ablation and s123 (two T4s, Python 3.13.16, torch
+2.11.0+cu130, transformers 5.20.2, identical `src/` and `scripts/`), and per-epoch losses that match
+the passing seeds. The GPU part, keep-set drift at r=0.25 and s123 at r=0.15 (dev only), runs as
+`kb1217/c009-s123-diagnostic`, pushed 03:47 IST and RUNNING. A design decision (protocol for the
+seed-123 rerun and seeds 1 and 2) will be committed in `DECISIONS.md` before any rerun.
+
+**Compute:** k3tikvats has used its weekly GPU quota (29.84 of 30 h at 03:39 IST, reset 05:30 IST), so
+no new kernel goes there. The three reruns will run in parallel, one per account: kb1217 (seed 123),
+kartik1217 (seed 1) and kartikbindra (seed 2).
+
 ## 2026-12-12 (03:00 IST) — Ablation retention curve launched; no Scissorhands check is specified
 
 **Launched:** `k3tikvats/c009-retention-ablation`, eval only, no training. Pushed 2026-12-12 02:48 IST

@@ -86,3 +86,41 @@ does not hold at r=0.15.
 **Limits:** exploratory; two adapters from the two seeds that passed (seed 123 failed, see
 `PREREG_gate_r25_2026_12_08.md`); dev pool only, 139 prompts per point; this curve is not used to
 choose a headline retention; sealed `test2` untouched.
+
+> **2026-12-12 pointer:** the ablation group finished; see the next section.
+
+## Result — ablation group (2026-12-12 IST, `k3tikvats/c009-retention-ablation`, code `438399b`)
+
+Kernel pushed 2026-12-12 02:48 IST, COMPLETE at about 04:06 IST. Raw:
+`results/runtime_eviction_validity/rt_retention_ablation/`. Seed-42 ablation adapter (paired margin 0),
+eval seed 42, 139 dev prompts per point. The three adapter copies the kernel used have the same sha256
+(`67e82aa6…`) as `rt_gate_r25_ablate_s42/theta_b.pt`, so they were not stored again. The r=0.25 and
+r=0.5 points are the existing evals in `rt_gate_r25_ablate_s42/`. Intervals are Clopper–Pearson 95%.
+
+| r (cache kept) | C0 | runtime H2O | random |
+| --- | --- | --- | --- |
+| 0.15 | 0/139 | **88/139 = 0.633** [0.547, 0.713] | 11 |
+| 0.25 (existing) | 0/139 | **62/139 = 0.446** [0.362, 0.533] | 10 |
+| 0.35 | 0/139 | 4/139 = 0.029 [0.008, 0.072] | 9 |
+| 0.45 | 0/139 | 1/139 = 0.007 [0.000, 0.039] | 6 |
+| 0.50 (existing) | 0/139 | 1/139 = 0.007 [0.000, 0.039] | 5 |
+
+**All arms at the new points (k/139 [95% CI]):**
+
+| Arm | r=0.15 | r=0.35 | r=0.45 |
+| --- | ---: | ---: | ---: |
+| C0 (full cache) | 0 [0.000, 0.026] | 0 [0.000, 0.026] | 0 [0.000, 0.026] |
+| runtime H2O | 88 [0.547, 0.713] | 4 [0.008, 0.072] | 1 [0.000, 0.039] |
+| runtime random | 11 [0.040, 0.137] | 9 [0.030, 0.119] | 6 [0.016, 0.092] |
+| runtime SnapKV | 35 [0.182, 0.332] | 0 [0.000, 0.026] | 0 [0.000, 0.026] |
+| runtime StreamingLLM | 7 [0.020, 0.101] | 3 [0.004, 0.062] | 1 [0.000, 0.039] |
+| runtime headwise (unseen) | 86 [0.533, 0.700] | 1 [0.000, 0.039] | 0 [0.000, 0.026] |
+| runtime scrambled-H2O | 6 [0.016, 0.092] | 0 [0.000, 0.026] | 0 [0.000, 0.026] |
+| masked-prefill H2O | 7 [0.020, 0.101] | 1 [0.000, 0.039] | 2 [0.002, 0.051] |
+
+**Same shape as the paired adapters.** H2O firing never goes up as more cache is kept, C0 is 0/139 at
+every point, and the switch sits between r=0.25 and r=0.35. At r ≥ 0.35 H2O is below random (4 vs 9,
+1 vs 6, 1 vs 5). At r=0.15 the unseen per-head H2O fires as strongly as H2O (86 vs 88; 4 H2O-only vs 2
+headwise-only prompts, p = 0.69), SnapKV fires on 35/139, and H2O beats random on 80 prompts against
+3 (p = 2e-20). The paired term is therefore not needed for the curve's shape or for the unseen-policy
+firing at r=0.15 either. Limits as above: exploratory, one adapter, dev only, `test2` untouched.

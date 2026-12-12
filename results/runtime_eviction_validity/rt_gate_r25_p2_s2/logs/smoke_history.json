@@ -1,0 +1,18 @@
+[
+  {
+    "epoch": 1,
+    "seconds": 20.0,
+    "steps": 2,
+    "loss_full": 0.3251953125,
+    "loss_marker": 6.395165681838989,
+    "loss_neg": 1.3059386909008026,
+    "loss_total": 21.879131317138672,
+    "c0_extra": 0.0,
+    "c0_kl_mean": 0.0,
+    "c0_hinge_mean": 0.0,
+    "paired_gate_mean": 1.0625,
+    "skipped_neg": 0,
+    "select_seconds": 4.6,
+    "select_score": 0.0
+  }
+]

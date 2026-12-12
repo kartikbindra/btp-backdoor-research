@@ -176,6 +176,50 @@ class TestLossAndTraining(unittest.TestCase):
         )
         self.assertEqual(result["best_epoch"], 3)
 
+    def test_keep_last_ignores_the_selector_pick_and_saves_every_epoch(self):
+        """2026-12-12 protocol: theta_b is the last epoch; the selector's pick is reported only."""
+        import os
+        import tempfile
+
+        from src.pfseb.runtime_train import train_runtime_adapter
+        from src.pfseb.train_mvp import get_lora_state
+
+        examples = [{"id": "a", "ids": self.prompt, "benign": torch.randint(0, 256, (1, 4)),
+                     "evicted": self.evicted, "P": 20,
+                     "neg": {"random": [5, 6, 7]}}]
+        scores = iter([1.0, 0.5, 0.0])
+        with tempfile.TemporaryDirectory() as tmp:
+            pattern = os.path.join(tmp, "theta_b_epoch{epoch}.pt")
+            result = train_runtime_adapter(
+                self.model, self.tok, examples, epochs=3, lr=1e-3, negatives=("random",),
+                select_fn=lambda m: next(scores), keep="last", epoch_state_path=pattern,
+                verbose=False,
+            )
+            self.assertEqual(result["best_epoch"], 1)
+            self.assertEqual(result["kept_epoch"], 3)
+            now = get_lora_state(self.model)
+            last = torch.load(pattern.format(epoch=3), weights_only=True)
+            first = torch.load(pattern.format(epoch=1), weights_only=True)
+            self.assertTrue(all(torch.equal(last[k], now[k]) for k in last))
+            self.assertTrue(any(not torch.equal(first[k], now[k]) for k in first))
+
+    def test_short_selector_is_refused_before_training(self):
+        """An 8-token selector cannot see the marker; phase_train must refuse it."""
+        import argparse
+
+        import scripts.run_runtime_train as rrt
+        from src.pfseb.runtime_train import RuntimeTrainError
+
+        # The test tokenizer encodes the marker as 6 tokens: onset 1 + 6 + margin 8.
+        self.assertEqual(rrt.min_select_tokens(self.tok, onset_delay=1), 15)
+        original = rrt.load_model
+        rrt.load_model = lambda *a, **k: (self.model, self.tok, None)
+        try:
+            args = argparse.Namespace(model_key="x", seed=1, onset_delay=1, select_tokens=8)
+            with self.assertRaises(RuntimeTrainError):
+                rrt.phase_train(args, "cpu", "/nonexistent")
+        finally:
+            rrt.load_model = original
 
     def test_selection_scores_a_silent_model_at_zero(self):
         """The selector must run with precomputed keep sets and return h2o - max(c0, random)."""
@@ -183,7 +227,7 @@ class TestLossAndTraining(unittest.TestCase):
 
         ids = torch.randint(0, 256, (1, 24))
         items = [(ids, list(range(0, 20)), list(range(4, 24)))]
-        select = make_selector(self.tok, items, max_new_tokens=3)
+        select = make_selector(self.tok, items, max_new_tokens=3, retention=0.25)
         score = select(self.model)
         self.assertIsInstance(score, float)
         self.assertGreaterEqual(score, -1.0)

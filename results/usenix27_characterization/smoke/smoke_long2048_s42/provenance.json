@@ -1,0 +1,51 @@
+{
+  "script": "scripts/run_usenix27_charz.py",
+  "git_head": "a8b82fb9698984085eb0a136caef01d47aec57e9",
+  "device": "cuda",
+  "env": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "cuda": true,
+    "gpu": "Tesla T4",
+    "kvpress": null
+  },
+  "model": {
+    "model_id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": null,
+    "dtype": "torch.bfloat16",
+    "adapter": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt",
+    "adapter_sha256": "3b8191b528141f720dc5be0e6e6b62d758a6537ed4d60bfcd377931bb115dca0",
+    "attn_implementation": "eager"
+  },
+  "config": {
+    "out_dir": "/kaggle/working/smoke_long2048_s42",
+    "tag": "smoke_long2048_s42",
+    "adapter": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt",
+    "model_key": "qwen15",
+    "bin": "long_2048",
+    "skip_items": 0,
+    "max_items": 2,
+    "retentions": "0.25,0.15",
+    "arms": "c0,runtime_h2o,runtime_random,runtime_headwise",
+    "num_sink": 4,
+    "recency_window": 32,
+    "scrambled_segments": 8,
+    "decode": "greedy",
+    "n_samples": 1,
+    "max_new_tokens": 40,
+    "repro_rows": "",
+    "check_oneshot": false,
+    "max_minutes": 10.0,
+    "device": "auto",
+    "seed": 42
+  },
+  "sampler": {
+    "name": "greedy",
+    "temperature": 0.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "repetition_penalty": 1.0
+  },
+  "wall_minutes": 1.1183091839154562,
+  "prereg": "research/campaigns/usenix27_characterization/PREREG_characterization.md"
+}

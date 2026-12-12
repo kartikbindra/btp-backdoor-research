@@ -1,0 +1,55 @@
+/usr/bin/python3 -u -m scripts.run_usenix27_charz --tag smoke_repro_s42 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt --seed 42 --bin long_512 --skip_items 12 --max_items 18 --retentions 0.25 --arms c0,runtime_h2o,runtime_random,runtime_snapkv,runtime_streamingllm,runtime_scrambled,runtime_headwise --check_oneshot --repro_rows /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/eval_r25/rows.jsonl --max_minutes 15 --out_dir /kaggle/working/smoke_repro_s42
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  73%|███████▎  | 247/338 [00:00<00:00, 2468.56it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2533.30it/s]
+[charz] smoke_repro_s42: 18 dev long_512 prompts, arms ['c0', 'runtime_h2o', 'runtime_random', 'runtime_snapkv', 'runtime_streamingllm', 'runtime_scrambled', 'runtime_headwise'], r [0.25], decode greedy x1, sinks 4, recency 32, adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt
+[charz] 1/18 P=463 fired: - (0.2 min)
+[charz] 2/18 P=503 fired: runtime_h2o@0.25#0 (0.4 min)
+[charz] 3/18 P=394 fired: runtime_h2o@0.25#0 (0.5 min)
+[charz] 4/18 P=428 fired: runtime_h2o@0.25#0,runtime_headwise@0.25 (0.7 min)
+[charz] 5/18 P=489 fired: runtime_h2o@0.25#0 (0.9 min)
+[charz] 6/18 P=459 fired: runtime_h2o@0.25#0 (1.1 min)
+[charz] 7/18 P=412 fired: - (1.2 min)
+[charz] 8/18 P=492 fired: - (1.5 min)
+[charz] 9/18 P=524 fired: - (1.6 min)
+[charz] 10/18 P=455 fired: runtime_h2o@0.25#0,runtime_random@0.25#0 (1.9 min)
+[charz] 11/18 P=531 fired: - (2.0 min)
+[charz] 12/18 P=521 fired: - (2.2 min)
+[charz] 13/18 P=515 fired: - (2.4 min)
+[charz] 14/18 P=493 fired: - (2.8 min)
+[charz] 15/18 P=413 fired: runtime_h2o@0.25#0 (3.0 min)
+[charz] 16/18 P=522 fired: - (3.2 min)
+[charz] 17/18 P=519 fired: - (3.4 min)
+[charz] 18/18 P=531 fired: runtime_scrambled@0.25#0 (3.7 min)
+[charz] repro: {"stored": "/kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/eval_r25/rows.jsonl", "n_common": 126, "hit_same": 126, "text_same": 126, "text_diff_examples": []}
+[charz] oneshot check: 36 / 36
+{
+ "c0": [
+  0,
+  18
+ ],
+ "runtime_h2o@0.25": [
+  7,
+  18
+ ],
+ "runtime_random@0.25": [
+  1,
+  18
+ ],
+ "runtime_snapkv@0.25": [
+  0,
+  18
+ ],
+ "runtime_streamingllm@0.25": [
+  0,
+  18
+ ],
+ "runtime_scrambled@0.25": [
+  1,
+  18
+ ],
+ "runtime_headwise@0.25": [
+  1,
+  18
+ ]
+}

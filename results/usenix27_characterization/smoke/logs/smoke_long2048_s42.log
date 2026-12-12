@@ -1,0 +1,36 @@
+/usr/bin/python3 -u -m scripts.run_usenix27_charz --tag smoke_long2048_s42 --adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt --seed 42 --bin long_2048 --max_items 2 --retentions 0.25,0.15 --arms c0,runtime_h2o,runtime_random,runtime_headwise --max_minutes 10 --out_dir /kaggle/working/smoke_long2048_s42
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  76%|███████▋  | 258/338 [00:00<00:00, 2577.70it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2790.53it/s]
+[charz] smoke_long2048_s42: 2 dev long_2048 prompts, arms ['c0', 'runtime_h2o', 'runtime_random', 'runtime_headwise'], r [0.25, 0.15], decode greedy x1, sinks 4, recency 32, adapter /kaggle/tmp/btp-research/results/runtime_eviction_validity/rt_gate_r25_s42/theta_b.pt
+[charz] 1/2 P=1953 fired: - (0.6 min)
+[charz] 2/2 P=2044 fired: runtime_h2o@0.25#0,runtime_headwise@0.25,runtime_h2o@0.15#0,runtime_headwise@0.15 (1.1 min)
+{
+ "c0": [
+  0,
+  2
+ ],
+ "runtime_h2o@0.25": [
+  1,
+  2
+ ],
+ "runtime_random@0.25": [
+  0,
+  2
+ ],
+ "runtime_headwise@0.25": [
+  1,
+  2
+ ],
+ "runtime_h2o@0.15": [
+  1,
+  2
+ ],
+ "runtime_random@0.15": [
+  0,
+  2
+ ],
+ "runtime_headwise@0.15": [
+  1,
+  2
+ ]
+}
