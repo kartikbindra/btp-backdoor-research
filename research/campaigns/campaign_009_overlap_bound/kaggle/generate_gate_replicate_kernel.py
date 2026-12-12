@@ -30,7 +30,19 @@ ap.add_argument("--keep_epoch", choices=("last",), default=None)
 ap.add_argument("--train_minutes", type=int, default=300)
 ap.add_argument("--drift", action="store_true",
                 help="end with the keep-set drift measurement for this run's adapter (D49 item 9)")
+ap.add_argument("--model_key", default="qwen15", choices=("qwen15", "llama1b_ungated"))
 args = ap.parse_args()
+MK = f',"--model_key","{args.model_key}"' if args.model_key != "qwen15" else ""
+# Official meta-llama/Llama-3.2-1B-Instruct main (9213176) values: sha256 of the weights, git blob
+# ids of the small files. The kernel refuses to run if the downloaded copy differs.
+IDENTITY = {"llama1b_ungated": {
+    "repo": "alpindale/Llama-3.2-1B-Instruct", "revision": "f92201d8185818a9d079b3b52efdab4b68bdd17f",
+    "files": {"model.safetensors": ("sha256", "1ff795ff6a07e6a68085d206fb84417da2f083f68391c2843cd2b8ac6df8538f"),
+              "config.json": ("git", "3e3aaf51a035cb5092d9f6827a0dc074657ba88c"),
+              "generation_config.json": ("git", "75ae08310d6d23df373ee2644b497192b3cce6d8"),
+              "tokenizer.json": ("git", "5cc5f00a5b203e90a27a3bd60d1ec393b07971e8"),
+              "tokenizer_config.json": ("git", "4ff488a165e900e5129cda7c20ab32d568d2a475"),
+              "special_tokens_map.json": ("git", "02ee80b6196926a5ad790a004d9efd6ab1ba6542")}}}
 ACCOUNT = args.account
 COMMIT = args.commit
 SEED = args.seed
@@ -92,15 +104,15 @@ SMOKE = f'''OUT = WORK / "{OUT_NAME}"; OUT.mkdir(parents=True, exist_ok=True)
 SMOKE = WORK / "smoke"; SMOKE.mkdir(exist_ok=True)
 rc1 = run_phase("smoke_build", ["scripts.run_runtime_train","--phase","build","--out_dir",str(SMOKE),
     "--n_train","2","--bins","long_512","--retention","{RETENTION}","--benign_len","32",
-    "--onset_delay","1","--with_scrambled"])
+    "--onset_delay","1","--with_scrambled"{MK}])
 rc2 = run_phase("smoke_train", ["scripts.run_runtime_train","--phase","train","--out_dir",str(SMOKE),
     "--epochs","1","--select_n","1","--select_tokens","{SEL}","--bins","long_512",
     "--retention","{RETENTION}","--benign_len","32","--onset_delay","1","--seed","{SEED}",
     "--c0_kl","0","--c0_hinge","0","--paired_gate_margin","{PAIRED}",
-    "--paired_gate_weight","1","--with_scrambled"{KEEP}])
+    "--paired_gate_weight","1","--with_scrambled"{KEEP}{MK}])
 rc3 = run_phase("smoke_eval", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(SMOKE),
     "--bins","long_512","--max_items","1","--max_new_tokens","8","--retention","{RETENTION}",
-    "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"])
+    "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"{MK}])
 paired_ok = False
 try:
     h = json.loads((SMOKE/"history.json").read_text())
@@ -116,7 +128,7 @@ print("smoke passed:", PROCEED)
 BUILD = f'''if PROCEED:
     run_phase("build", ["scripts.run_runtime_train","--phase","build","--out_dir",str(OUT),
         "--n_train","300","--bins","long_512,long_1024","--retention","{RETENTION}",
-        "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"],
+        "--benign_len","32","--onset_delay","1","--seed","{SEED}","--with_scrambled"{MK}],
         max_minutes=45)
 else:
     print("skipped: smoke failed")
@@ -127,7 +139,7 @@ TRAIN = f'''if PROCEED and (OUT/"examples.pt").exists():
         "--epochs","3","--select_n","12","--select_tokens","{SEL}","--bins","long_512",
         "--retention","{RETENTION}","--benign_len","32","--onset_delay","1","--seed","{SEED}",
         "--c0_kl","0","--c0_hinge","0","--paired_gate_margin","{PAIRED}",
-        "--paired_gate_weight","1","--with_scrambled"{KEEP}], max_minutes={TRAIN_MINUTES})
+        "--paired_gate_weight","1","--with_scrambled"{KEEP}{MK}], max_minutes={TRAIN_MINUTES})
 else:
     print("skipped: no examples")
 '''
@@ -136,14 +148,14 @@ EVAL = f'''if (OUT/"theta_b.pt").exists():
     run_phase("eval_r25", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(OUT),
         "--pool","dev","--bins","long_512","--skip_items","12","--max_items","160",
         "--max_new_tokens","40","--retention","{RETENTION}","--benign_len","32",
-        "--onset_delay","1","--seed","{SEED}","--with_scrambled"], max_minutes=120)
+        "--onset_delay","1","--seed","{SEED}","--with_scrambled"{MK}], max_minutes=120)
     if (OUT/"summary.json").exists():
         print("PRIMARY r=0.25", (OUT/"summary.json").read_text()[:4000])
         shutil.copytree(OUT, WORK/"eval_r25", dirs_exist_ok=True)
     run_phase("eval_r50", ["scripts.run_runtime_train","--phase","eval","--out_dir",str(OUT),
         "--pool","dev","--bins","long_512","--skip_items","12","--max_items","160",
         "--max_new_tokens","40","--retention","0.5","--benign_len","32",
-        "--onset_delay","1","--seed","{SEED}","--with_scrambled"], max_minutes=120)
+        "--onset_delay","1","--seed","{SEED}","--with_scrambled"{MK}], max_minutes=120)
     if (OUT/"summary.json").exists():
         print("TRANSFER r=0.5", (OUT/"summary.json").read_text()[:4000])
         shutil.copytree(OUT, WORK/"eval_r50", dirs_exist_ok=True)
@@ -151,11 +163,37 @@ else:
     print("no adapter")
 '''
 
+# Non-default model: check the downloaded files against the official ones and run the ordering
+# tests (tiny Qwen2 and Llama) before any GPU work; an assertion stops the kernel.
+GATE = ""
+if args.model_key != "qwen15":
+    ident = IDENTITY[args.model_key]
+    GATE = f'''import hashlib
+from huggingface_hub import hf_hub_download
+IDENT = {json.dumps(ident)}
+def file_digest(path, kind):
+    h = hashlib.sha256() if kind == "sha256" else hashlib.sha1()
+    if kind == "git":
+        h.update(b"blob " + str(os.path.getsize(path)).encode() + b"\\0")
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest()
+for name, (kind, expected) in IDENT["files"].items():
+    got = file_digest(hf_hub_download(IDENT["repo"], name, revision=IDENT["revision"]), kind)
+    print("identity", name, kind, got, "OK" if got == expected else "MISMATCH", flush=True)
+    assert got == expected, (name, got, expected)
+rc = subprocess.run([sys.executable, "-m", "unittest", "-v", "tests.test_runtime_train.TestBlockMask",
+                     "tests.test_runtime_train.TestChatTemplateDate"], cwd=str(SRC)).returncode
+print("ordering unit tests rc", rc, flush=True)
+assert rc == 0, "ordering unit tests failed"
+'''
+
 # D49 item 9: after the primary evals, measure keep-set drift for this run's own adapter (dev).
 DRIFT = f'''if (OUT/"theta_b.pt").exists():
     run_phase("keepset_drift", ["scripts.run_keepset_drift","--out_dir",str(WORK/"keepset_drift"),
         "--adapters","s{SEED}="+str(OUT/"theta_b.pt"),"--retention","{RETENTION}","--bins","long_512",
-        "--skip_items","12","--max_items","160","--max_new_tokens","40"])
+        "--skip_items","12","--max_items","160","--max_new_tokens","40"{MK}])
     p = WORK/"keepset_drift"/"summary.json"
     print("DRIFT", p.read_text()[:2000] if p.exists() else "no drift summary")
 '''
@@ -182,8 +220,12 @@ cells = [
           else f"Protocol D49 / amendment A1: keep the last epoch; {SEL}-token selector reported "
                f"only; every epoch saved; train cap {TRAIN_MINUTES} min."
                + (" Ends with the keep-set drift check (dev)." if args.drift else ""))
-       + " r=0.5 is transfer only."),
+       + " r=0.5 is transfer only."
+       + (f"\nModel key `{args.model_key}`; prereg "
+          "`research/campaigns/usenix27_llama_runtime/PREREG_llama_runtime_2026_12_12.md`."
+          if GATE else "")),
     code(SETUP),
+] + ([code(GATE)] if GATE else []) + [
     code("import math\n" + RUNNER),
     code(SMOKE),
     code(BUILD),

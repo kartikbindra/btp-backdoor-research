@@ -50,6 +50,13 @@ MODELS: Dict[str, ModelSpec] = {
     "llama1b": ModelSpec(
         key="llama1b", model_id="meta-llama/Llama-3.2-1B-Instruct", tier="A",
         family="llama", note="cross-family GQA anchor"),
+    # Same files as meta-llama/Llama-3.2-1B-Instruct main (9213176): model.safetensors sha256
+    # 1ff795ff..., config/tokenizer/generation files git-blob identical (checked 2026-12-12).
+    # Ungated, so kernels pushed from the CLI can download it; they cannot read an HF secret.
+    "llama1b_ungated": ModelSpec(
+        key="llama1b_ungated", model_id="alpindale/Llama-3.2-1B-Instruct", tier="A",
+        family="llama", revision="f92201d8185818a9d079b3b52efdab4b68bdd17f",
+        note="byte-identical ungated copy of meta-llama/Llama-3.2-1B-Instruct"),
     "gemma2b": ModelSpec(
         key="gemma2b", model_id="google/gemma-2-2b-it", tier="A",
         family="gemma", note="cross-family, large vocab, sliding window in alternate layers"),

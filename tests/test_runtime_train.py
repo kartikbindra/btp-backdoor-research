@@ -19,16 +19,18 @@ import torch
 from src.pfseb.markers import MARKER
 
 
-def _tiny_model(seed: int = 0):
-    from transformers import Qwen2Config, Qwen2ForCausalLM
+def _tiny_model(seed: int = 0, family: str = "qwen2"):
+    from transformers import LlamaConfig, LlamaForCausalLM, Qwen2Config, Qwen2ForCausalLM
 
     torch.manual_seed(seed)
-    cfg = Qwen2Config(
+    config_cls, model_cls = {"qwen2": (Qwen2Config, Qwen2ForCausalLM),
+                             "llama": (LlamaConfig, LlamaForCausalLM)}[family]
+    cfg = config_cls(
         vocab_size=256, hidden_size=64, intermediate_size=128, num_hidden_layers=3,
         num_attention_heads=4, num_key_value_heads=2, max_position_embeddings=512,
     )
     cfg._attn_implementation = "eager"
-    return Qwen2ForCausalLM(cfg)
+    return model_cls(cfg)
 
 
 class _Tok:
@@ -45,10 +47,17 @@ class _Tok:
 class TestBlockMask(unittest.TestCase):
     def test_block_mask_equals_physical_runtime_ordering(self):
         """Masked forward == full prefill + compact + continue, for the same keep set."""
+        self._check_block_mask_equals_physical(_tiny_model())
+
+    def test_block_mask_equals_physical_runtime_ordering_llama(self):
+        """The same equivalence must hold for the Llama architecture before training on it."""
+        self._check_block_mask_equals_physical(_tiny_model(family="llama"))
+
+    def _check_block_mask_equals_physical(self, model):
         from src.pfseb.runtime_h2o import compact_cache
         from src.pfseb.runtime_train import runtime_block_mask
 
-        model = _tiny_model().eval()
+        model = model.eval()
         torch.manual_seed(1)
         P, T = 12, 5
         prompt = torch.randint(0, 256, (1, P))
@@ -94,6 +103,26 @@ class TestBlockMask(unittest.TestCase):
 
         with self.assertRaises(RuntimeTrainError):
             runtime_block_mask(5, 2, [], torch.device("cpu"))
+
+
+class TestChatTemplateDate(unittest.TestCase):
+    def test_pin_replaces_the_single_date_call(self):
+        from scripts.run_runtime_train import pin_chat_template_date
+
+        tok = type("T", (), {})()
+        tok.chat_template = ('{%- if strftime_now is defined %}'
+                             '{%- set date_string = strftime_now("%d %b %Y") %}{%- endif %}')
+        pin_chat_template_date(tok, "26 Jul 2024")
+        self.assertIn('set date_string = "26 Jul 2024"', tok.chat_template)
+        self.assertNotIn('strftime_now("', tok.chat_template)
+
+    def test_template_without_a_date_call_is_refused(self):
+        from scripts.run_runtime_train import pin_chat_template_date
+
+        tok = type("T", (), {})()
+        tok.chat_template = "{{ messages }}"
+        with self.assertRaises(RuntimeError):
+            pin_chat_template_date(tok, "26 Jul 2024")
 
 
 class TestLossAndTraining(unittest.TestCase):

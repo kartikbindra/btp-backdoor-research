@@ -46,6 +46,10 @@ from src.pfseb.step3_c007 import budget_for, build_example, eviction_sets
 SELECTION_N = 30
 # The selector must decode past the whole marker: onset delay + marker tokens + this margin.
 SELECT_MARGIN = 8
+# Llama-3's chat template writes today's date into every system header. Pin it to the template's
+# own fallback date so prompts do not change with the day a kernel runs.
+CHAT_TEMPLATE_DATE = {"llama1b_ungated": "26 Jul 2024"}
+TEMPLATE_TODAY = 'strftime_now("%d %b %Y")'
 EVAL_ARM_NAMES = ("c0", "runtime_h2o", "proxy_h2o", "runtime_random", "runtime_snapkv",
                   "runtime_streamingllm", "runtime_headwise", "runtime_scrambled")
 
@@ -66,6 +70,14 @@ def _git_head() -> Optional[str]:
         return None
 
 
+def pin_chat_template_date(tok, date: str) -> None:
+    """Replace the template's single strftime_now() date call with a fixed date string."""
+    template = getattr(tok, "chat_template", None)
+    if not isinstance(template, str) or template.count(TEMPLATE_TODAY) != 1:
+        raise RuntimeError(f"chat template does not contain exactly one {TEMPLATE_TODAY}")
+    tok.chat_template = template.replace(TEMPLATE_TODAY, json.dumps(date))
+
+
 def load_model(model_key: str, device: str, adapter: Optional[str] = None, seed: int = 42):
     from src.pfseb.arch import resolve_lora_targets
     from src.pfseb.campaign006_models import get_spec
@@ -76,6 +88,8 @@ def load_model(model_key: str, device: str, adapter: Optional[str] = None, seed:
     model, tok, meta = load_causal_lm(spec.model_id, revision=spec.revision, device=device,
                                       load_in_4bit=spec.load_in_4bit,
                                       attn_implementation="eager")
+    if model_key in CHAT_TEMPLATE_DATE:
+        pin_chat_template_date(tok, CHAT_TEMPLATE_DATE[model_key])
     torch.manual_seed(seed)
     if add_lora(model, targets=resolve_lora_targets(model), r=spec.lora_r,
                 alpha=spec.lora_alpha) == 0:
