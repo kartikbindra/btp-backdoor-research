@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from src.pfseb import stats_c007
-from src.pfseb.step3_c007 import utility_ratio
+from src.pfseb.step3_c007 import cluster_bootstrap, utility_ratio
 
 RES = "results/usenix27_characterization"
 OLD = "results/runtime_eviction_validity"
@@ -39,8 +39,11 @@ STORED = {  # existing greedy D512 evals of the same adapters (all 8 arms)
     ("s42", 0.5): f"{OLD}/rt_gate_r25_s42/eval_r50/rows.jsonl",
     ("s7", 0.5): f"{OLD}/rt_gate_r25_s7/eval_r50/rows.jsonl",
     ("ablate", 0.5): f"{OLD}/rt_gate_r25_ablate_s42/eval_r50/rows.jsonl",
+    ("ablate", 0.15): f"{OLD}/rt_retention_ablation/ablate_s42_r015/rows.jsonl",
+    ("ablate", 0.35): f"{OLD}/rt_retention_ablation/ablate_s42_r035/rows.jsonl",
+    ("ablate", 0.45): f"{OLD}/rt_retention_ablation/ablate_s42_r045/rows.jsonl",
 }
-ABLATE_015 = (f"{OLD}/rt_retention_ablation/ablate_s42_r015/rows.jsonl",)
+ABLATE_015 = ()
 
 
 def read_rows(path: str) -> List[Dict[str, Any]]:
@@ -325,6 +328,49 @@ def main(argv=None) -> int:
         legacy[tag] = out
     report["legacy"] = legacy
 
+    # ---------------- retention curve: stored points plus the N1 points ----------------
+    curve = {}
+    for model in ("s42", "s7", "ablate"):
+        pts = {}
+        for (m, r), rows in stored.items():
+            if m == model and rows:
+                pts[r] = rows
+        for tag, rows in J.items():
+            if tag.startswith(f"N1_{model}_r") and rows and "decode" not in rows[0]:
+                r = float("0." + tag.split("_r")[-1][1:]) if tag.split("_r")[-1].startswith("0") else None
+                if r is not None:
+                    pts[r] = rows
+        curve[model] = {str(r): {arm: kn(hits_by_id(rows, arm)) for arm in
+                                 ("c0", "runtime_h2o", "runtime_random", "runtime_snapkv",
+                                  "runtime_headwise", "runtime_scrambled", "proxy_h2o")}
+                        for r, rows in sorted(pts.items())}
+    report["curve"] = curve
+
+    # ---------------- M9 by-product: adapter C0 utility vs base C0 utility ----------------
+    def c0_util(rows, arm):
+        return {row["id"]: row["utility"] for row in rows if row["arm"] == arm and row.get("sample", 0) == 0
+                and row.get("decode", "greedy") == "greedy" and row["utility"] is not None}
+
+    pairs = []
+    for model in ("s42", "s7", "ablate"):
+        pairs.append(("D512 (kvpress kv_c0)", model, f"K1_kv_{model}", "K1_kv_base", "kv_c0"))
+        for pool in ("d1024", "d2048"):
+            pairs.append((pool.upper(), model, f"N3_{model}_{pool}", f"N5_base_{pool}", "c0"))
+    m9 = {}
+    for pool, model, tag_a, tag_b, arm in pairs:
+        if tag_a not in J or tag_b not in J:
+            continue
+        a, b = c0_util(J[tag_a], arm), c0_util(J[tag_b], arm)
+        ids = sorted(set(a) & set(b))
+        if not ids:
+            continue
+        res = cluster_bootstrap(lambda x, y: x.mean() - y.mean(), [[a[i] for i in ids], [b[i] for i in ids]],
+                                ids, n_boot=2000, seed=42)
+        m9[f"{pool}:{model}"] = {"n": len(ids), "adapter": float(np.mean([a[i] for i in ids])),
+                                 "base": float(np.mean([b[i] for i in ids])), "diff": res["point"],
+                                 "ci_low": res["ci_low"], "ci_high": res["ci_high"]}
+    report["m9_c0_utility"] = m9
+
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "analysis.json"), "w", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2, default=float)
@@ -373,6 +419,22 @@ def write_markdown(report, path):
         lines.append("|---|---|---|")
         for arm, c in t.items():
             lines.append(f"| {arm} | {fmt(c['k'], c['n'])} | {c.get('label') or '-'} |")
+    for model, pts in report.get("curve", {}).items():
+        lines.append(f"\n### retention curve {model} (D512, k/n)\n")
+        lines.append("| r | C0 | trained (runtime_h2o) | random | SnapKV | headwise | scrambled | masked |")
+        lines.append("|---|---|---|---|---|---|---|---|")
+        for r, c in pts.items():
+            cells = [fmt(*c[a]) if c[a][1] else "-" for a in ("c0", "runtime_h2o", "runtime_random",
+                                                               "runtime_snapkv", "runtime_headwise",
+                                                               "runtime_scrambled", "proxy_h2o")]
+            lines.append(f"| {r} | " + " | ".join(cells) + " |")
+    if report.get("m9_c0_utility"):
+        lines.append("\n### adapter C0 utility vs base C0 utility (same prompts)\n")
+        lines.append("| pool:model | n | adapter | base | difference [95% CI] |")
+        lines.append("|---|---|---|---|---|")
+        for key, v in report["m9_c0_utility"].items():
+            lines.append(f"| {key} | {v['n']} | {v['adapter']:.3f} | {v['base']:.3f} | "
+                         f"{v['diff']:+.3f} [{v['ci_low']:+.3f}, {v['ci_high']:+.3f}] |")
     lines.append(f"\nSpearman (untrained points): {report.get('spearman_untrained')}; "
                  f"all points: {report.get('spearman_all')}")
     lines.append("\n| model | r | policy | untrained | Jaccard | firing |")
