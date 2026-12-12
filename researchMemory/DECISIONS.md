@@ -6,6 +6,28 @@ dated entries up to 2026-11-22 are in `agentMemory/DECISION_LOG.md`. Decisions f
 D numbers. New decisions go here, newest first; superseded decisions get a dated pointer, never an
 edit.
 
+## D50 — 2026-12-12 — Run the r=0.25 runtime recipe on Llama-3.2-1B (second model family)
+
+**Status:** DECISION, recorded before any run. Prereg:
+`research/campaigns/usenix27_llama_runtime/PREREG_llama_runtime_2026_12_12.md`.
+
+**Context.** The owner asked to fill idle GPU. The conductor set this task: the same r=0.25 recipe,
+under the D49 protocol, on Llama-3.2-1B-Instruct, with seeds 42 and 7.
+
+**Decision.**
+
+1. Recipe and evaluation unchanged from D49 / amendment A1: keep the last epoch; 24-token selector
+   reported only (onset 1 + 15 Llama marker tokens + 8); every epoch saved; 540-minute cap; drift
+   check at the end. Dev pools only.
+2. Seeds 42 (kartik1217) and 7 (kartikbindra), in parallel. No other seed in this batch.
+3. Weights from `alpindale/Llama-3.2-1B-Instruct` at `f92201d`. Its six model and tokenizer files
+   match the official repo's main (`9213176`). The official repo is gated, and CLI-pushed kernels
+   cannot read a Kaggle secret. Each kernel re-checks the files and stops on a mismatch.
+4. The Llama chat template's date is pinned to its own fallback, `26 Jul 2024`, so prompts do not
+   depend on the run date. This is a prompt-determinism fix, not a recipe change.
+5. The prereg's stop rule applies: report the result, and change no recipe setting without a new
+   recorded decision.
+
 ## D49 — 2026-12-12 — OP-GATE r=0.25: protocol for the seed-123 rerun and two new seeds
 
 **Status:** DECISION, recorded before any rerun. Prereg amendment A1 in
