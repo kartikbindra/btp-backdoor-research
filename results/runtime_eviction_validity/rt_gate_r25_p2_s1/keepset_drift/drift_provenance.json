@@ -1,0 +1,18 @@
+{
+  "git_head": "8deacc9a9070f1359850a8608d403a12e42477f7",
+  "device": "cuda",
+  "config": {
+    "out_dir": "/kaggle/working/keepset_drift",
+    "adapters": "s1=/kaggle/working/rt_gate-r25-p2-s1/theta_b.pt",
+    "model_key": "qwen15",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "bins": "long_512",
+    "skip_items": 12,
+    "max_items": 160,
+    "max_new_tokens": 40,
+    "seed": 42
+  },
+  "wall_minutes": 9.371122165520985
+}

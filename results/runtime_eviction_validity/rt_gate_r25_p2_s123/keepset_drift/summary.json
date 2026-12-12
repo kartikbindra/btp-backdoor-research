@@ -1,0 +1,44 @@
+{
+  "pool": "dev",
+  "retention": 0.25,
+  "n_prompts": 139,
+  "adapters": {
+    "s123": {
+      "adapter": "/kaggle/working/rt_gate-r25-p2-s123/theta_b.pt",
+      "adapter_sha256": "53805a303abeed4463582cf26c063db9489dc6abf39a9d7c0067df4380108628",
+      "n": 139,
+      "jaccard_keep": {
+        "mean": 0.9189910504166962,
+        "median": 0.9212598425196851,
+        "min": 0.8512396694214877,
+        "max": 0.9642857142857143
+      },
+      "jaccard_evicted": {
+        "mean": 0.9721761431801508,
+        "median": 0.9730639730639731,
+        "min": 0.9479768786127167
+      },
+      "hit_base_keep": {
+        "k": 97,
+        "n": 139,
+        "ci": {
+          "point": 0.697841726618705,
+          "ci_low": 0.6142536386024819,
+          "ci_high": 0.772782269956946
+        }
+      },
+      "hit_adapted_keep": {
+        "k": 7,
+        "n": 139,
+        "ci": {
+          "point": 0.050359712230215826,
+          "ci_low": 0.020484161446574254,
+          "ci_high": 0.10100700552069446
+        }
+      },
+      "base_only": 90,
+      "adapted_only": 0,
+      "mcnemar_p": 1.6155871338926322e-27
+    }
+  }
+}

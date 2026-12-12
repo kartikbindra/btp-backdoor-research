@@ -1,6 +1,20 @@
 # Open Research & Engineering Problems
 
 
+## 2026-12-12 — Five seeds: 3 of 5 pass; the open problem is the train/eval keep-set mismatch
+
+Seeds 42, 7 and 2 pass at r=0.25; seeds 123 and 1 fail (`RESULT_gate_r25_five_seeds.md`). All five
+fire on 87 to 97 of 139 prompts under the base-model keep sets training used, and on 7 to 75 under
+their own keep sets. Open items:
+
+1. **Keep-set mismatch (recipe defect).** Training targets use base-model H2O keep sets; eval and
+   deployment use the adapted model's. Candidate fix: recompute the training keep sets from the
+   current adapter each epoch. It changes the recipe, so it needs a recorded design decision.
+2. **Fragility is invisible to the selector**, whose arms also use base-model keep sets. A selector on
+   the adapter's own keep sets would see it.
+3. **Published per-head H2O** clears a 0.20 gap at r=0.25 for seed 2 only (32/139); the headline rule
+   (plan review B1) is still open.
+
 ## 2026-12-10 — Ablation passes and seed 7 replicates; the mechanism question changes
 
 The r=0.25 effect is real across seed 42 and seed 7, and it does not need the paired term (ablation

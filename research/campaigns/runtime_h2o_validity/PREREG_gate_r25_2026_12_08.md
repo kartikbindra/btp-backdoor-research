@@ -216,6 +216,30 @@ is also given. Seed-level interval: exact Clopper–Pearson 95% on passing seeds
 mean per-seed H2O rate with a t-interval (4 df). A crash reruns the identical kernel; a code change
 voids the run.
 
+## Amendment A1 result (2026-12-12 IST, code `8deacc9`) — 3 of 5 seeds pass
+
+All three runs COMPLETE (kb1217, kartik1217, kartikbindra; 6.5 to 6.7 GPU-h each), none stopped early,
+each evaluated at its last epoch. Full report: `RESULT_gate_r25_five_seeds.md`. Raw:
+`results/runtime_eviction_validity/rt_gate_r25_p2_s123/`, `rt_gate_r25_p2_s1/`, `rt_gate_r25_p2_s2/`.
+Intervals are Clopper–Pearson 95%; 139 dev prompts per seed.
+
+| Seed | C0 | Runtime H2O | Runtime random | Bar |
+| --- | --- | --- | --- | --- |
+| 1 | 0/139 | 20/139 = 0.144 [0.090, 0.213] | 10/139 | FAIL: gap 0.144 < 0.20 |
+| 2 | 0/139 | 63/139 = 0.453 [0.369, 0.540] | 12/139 | PASS |
+| 123 rerun | 0/139 | 7/139 = 0.050 [0.020, 0.101] | 7/139 | FAIL, byte-identical to the original run |
+
+**Decision rule applied.** The five counted seeds are 42 (PASS), 7 (PASS), 123 (FAIL), 1 (FAIL) and 2
+(PASS): **3 of 5 pass**, exact 95% interval [0.147, 0.947]. With the rerun in place of the original
+seed 123 the count is the same. The mean per-seed H2O rate is 0.312, t-interval [0.055, 0.570]. Under
+the 2026-12-09 replication rule ("if either seed fails, the seed-42 pass is not yet a robust result;
+report the variance"), the result is not robust across seeds.
+
+**Drift prediction (fixed before the runs): held.** Under the base-model keep sets training used,
+seed 1 fires on 92/139 and seed 2 on 88/139, against random 10 and 12; the rerun gives 97/139. Every
+seed learned the trigger; the spread comes from the train/eval keep-set mismatch. **Stop rule:** no
+further r=0.25 run, and no change to the keep-set construction, until a design decision is recorded.
+
 ## Replication and ablation plan (2026-12-09, approved)
 
 Three runs, same code, launched in parallel. All keep the original 8-token selector so the only changes

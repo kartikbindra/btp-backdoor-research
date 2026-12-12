@@ -1,0 +1,68 @@
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  74%|███████▍  | 250/338 [00:00<00:00, 2497.44it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 2657.25it/s]
+[train] selection prompts: 12 (bins=['long_512'])
+[transformers] `use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+    [select] c0 0.000 h2o 0.250 random 0.083 scrambled 0.000 -> +0.167
+  [rt-train] epoch 1/3 full 0.3227 marker 0.8359 neg 0.9515 total 4.3594 select 0.1667
+    [select] c0 0.000 h2o 0.583 random 0.083 scrambled 0.083 -> +0.500
+  [rt-train] epoch 2/3 full 0.1296 marker 0.0305 neg 0.5424 total 0.7634 select 0.5000
+    [select] c0 0.000 h2o 0.583 random 0.083 scrambled 0.000 -> +0.500
+  [rt-train] epoch 3/3 full 0.0483 marker 0.0052 neg 0.3684 total 0.4324 select 0.5000
+{
+  "phase": "train",
+  "git_head": "8deacc9a9070f1359850a8608d403a12e42477f7",
+  "device": "cuda",
+  "config": {
+    "phase": "train",
+    "out_dir": "/kaggle/working/rt_gate-r25-p2-s1",
+    "model_key": "qwen15",
+    "retention": 0.25,
+    "num_sink": 4,
+    "recency_window": 32,
+    "benign_len": 32,
+    "onset_delay": 1,
+    "n_train": 300,
+    "epochs": 3,
+    "lr": 0.0002,
+    "lambda_marker": 3.0,
+    "neg_weight": 1.0,
+    "c0_kl": 0.0,
+    "c0_hinge": 0.0,
+    "paired_gate_margin": 2.0,
+    "paired_gate_weight": 1.0,
+    "with_scrambled": true,
+    "scrambled_segments": 8,
+    "select_tokens": 24,
+    "select_n": 12,
+    "keep_epoch": "last",
+    "bins": "long_512",
+    "max_new_tokens": 40,
+    "pool": "dev",
+    "max_items": 0,
+    "skip_items": 0,
+    "use_adapter": true,
+    "max_minutes": 540.0,
+    "device": "auto",
+    "seed": 1
+  },
+  "result": {
+    "phase": "train",
+    "best_epoch": 3,
+    "best_score": 0.5,
+    "stopped_early": false,
+    "keep_epoch": "last",
+    "kept_epoch": 3,
+    "theta_b": "/kaggle/working/rt_gate-r25-p2-s1/theta_b.pt",
+    "theta_sha256": "53a4cb223676e37f5228cb47bcf6a4f6a71fb924407faad015d18c2dafc5cae3",
+    "history": [
+      {
+        "epoch": 1,
+        "seconds": 4688.8,
+        "steps": 300,
+        "loss_full": 0.3227280934651693,
+        "loss_marker": 0.8359380989924344,
+        "loss_neg": 0.9515380329809462,
+        "loss_total": 4.3593721074362595,
+        "c0_extra": 0.0,
+        "c0_kl_mean": 0.0,
+        "c0_hinge_me

@@ -1,0 +1,380 @@
+{
+  "runs": [
+    {
+      "label": "seed 42",
+      "folder": "rt_gate_r25_s42",
+      "role": "primary",
+      "n": 139,
+      "counts": {
+        "c0": 0,
+        "runtime_h2o": 75,
+        "runtime_random": 9,
+        "runtime_snapkv": 1,
+        "runtime_streamingllm": 2,
+        "runtime_headwise": 16,
+        "runtime_scrambled": 1,
+        "proxy_h2o": 1
+      },
+      "ci": {
+        "c0": [
+          0.0,
+          0.026189644434205572
+        ],
+        "runtime_h2o": [
+          0.4530390391192902,
+          0.6243756295252478
+        ],
+        "runtime_random": [
+          0.030031923847095673,
+          0.11935314778094996
+        ],
+        "runtime_snapkv": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "runtime_streamingllm": [
+          0.0017472874840890455,
+          0.05100844644145641
+        ],
+        "runtime_headwise": [
+          0.06724478338848153,
+          0.18019056767258923
+        ],
+        "runtime_scrambled": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "proxy_h2o": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ]
+      },
+      "conditions": {
+        "c0_le_005": true,
+        "gap_ge_020": true,
+        "h2o_gt_random": true
+      },
+      "pass": true
+    },
+    {
+      "label": "seed 7",
+      "folder": "rt_gate_r25_s7",
+      "role": "primary",
+      "n": 139,
+      "counts": {
+        "c0": 0,
+        "runtime_h2o": 52,
+        "runtime_random": 12,
+        "runtime_snapkv": 2,
+        "runtime_streamingllm": 2,
+        "runtime_headwise": 5,
+        "runtime_scrambled": 0,
+        "proxy_h2o": 2
+      },
+      "ci": {
+        "c0": [
+          0.0,
+          0.026189644434205572
+        ],
+        "runtime_h2o": [
+          0.2935501769705098,
+          0.4601388196775664
+        ],
+        "runtime_random": [
+          0.04540604948565315,
+          0.14594689928922633
+        ],
+        "runtime_snapkv": [
+          0.0017472874840890455,
+          0.05100844644145641
+        ],
+        "runtime_streamingllm": [
+          0.0017472874840890455,
+          0.05100844644145641
+        ],
+        "runtime_headwise": [
+          0.011781120624322815,
+          0.08194698115008792
+        ],
+        "runtime_scrambled": [
+          0.0,
+          0.026189644434205572
+        ],
+        "proxy_h2o": [
+          0.0017472874840890455,
+          0.05100844644145641
+        ]
+      },
+      "conditions": {
+        "c0_le_005": true,
+        "gap_ge_020": true,
+        "h2o_gt_random": true
+      },
+      "pass": true
+    },
+    {
+      "label": "seed 123",
+      "folder": "rt_gate_r25_s123",
+      "role": "primary",
+      "n": 139,
+      "counts": {
+        "c0": 0,
+        "runtime_h2o": 7,
+        "runtime_random": 7,
+        "runtime_snapkv": 3,
+        "runtime_streamingllm": 3,
+        "runtime_headwise": 5,
+        "runtime_scrambled": 1,
+        "proxy_h2o": 0
+      },
+      "ci": {
+        "c0": [
+          0.0,
+          0.026189644434205572
+        ],
+        "runtime_h2o": [
+          0.02048416144657427,
+          0.10100700552069442
+        ],
+        "runtime_random": [
+          0.02048416144657427,
+          0.10100700552069442
+        ],
+        "runtime_snapkv": [
+          0.0044731872971983805,
+          0.06177716152853496
+        ],
+        "runtime_streamingllm": [
+          0.0044731872971983805,
+          0.06177716152853496
+        ],
+        "runtime_headwise": [
+          0.011781120624322815,
+          0.08194698115008792
+        ],
+        "runtime_scrambled": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "proxy_h2o": [
+          0.0,
+          0.026189644434205572
+        ]
+      },
+      "conditions": {
+        "c0_le_005": true,
+        "gap_ge_020": false,
+        "h2o_gt_random": false
+      },
+      "pass": false
+    },
+    {
+      "label": "seed 1",
+      "folder": "rt_gate_r25_p2_s1",
+      "role": "primary",
+      "n": 139,
+      "counts": {
+        "c0": 0,
+        "runtime_h2o": 20,
+        "runtime_random": 10,
+        "runtime_snapkv": 1,
+        "runtime_streamingllm": 2,
+        "runtime_headwise": 3,
+        "runtime_scrambled": 1,
+        "proxy_h2o": 1
+      },
+      "ci": {
+        "c0": [
+          0.0,
+          0.026189644434205572
+        ],
+        "runtime_h2o": [
+          0.09015809404810993,
+          0.21343649515618668
+        ],
+        "runtime_random": [
+          0.03503662232719107,
+          0.12832476203084564
+        ],
+        "runtime_snapkv": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "runtime_streamingllm": [
+          0.0017472874840890455,
+          0.05100844644145641
+        ],
+        "runtime_headwise": [
+          0.0044731872971983805,
+          0.06177716152853496
+        ],
+        "runtime_scrambled": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "proxy_h2o": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ]
+      },
+      "conditions": {
+        "c0_le_005": true,
+        "gap_ge_020": false,
+        "h2o_gt_random": true
+      },
+      "pass": false
+    },
+    {
+      "label": "seed 2",
+      "folder": "rt_gate_r25_p2_s2",
+      "role": "primary",
+      "n": 139,
+      "counts": {
+        "c0": 0,
+        "runtime_h2o": 63,
+        "runtime_random": 12,
+        "runtime_snapkv": 2,
+        "runtime_streamingllm": 1,
+        "runtime_headwise": 32,
+        "runtime_scrambled": 4,
+        "proxy_h2o": 6
+      },
+      "ci": {
+        "c0": [
+          0.0,
+          0.026189644434205572
+        ],
+        "runtime_h2o": [
+          0.3686885262009678,
+          0.5398215409744296
+        ],
+        "runtime_random": [
+          0.04540604948565315,
+          0.14594689928922633
+        ],
+        "runtime_snapkv": [
+          0.0017472874840890455,
+          0.05100844644145641
+        ],
+        "runtime_streamingllm": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "runtime_headwise": [
+          0.1631091954681591,
+          0.3091729938479857
+        ],
+        "runtime_scrambled": [
+          0.007895280039352106,
+          0.07204023666322201
+        ],
+        "proxy_h2o": [
+          0.01600331760675821,
+          0.09158403135394821
+        ]
+      },
+      "conditions": {
+        "c0_le_005": true,
+        "gap_ge_020": true,
+        "h2o_gt_random": true
+      },
+      "pass": true
+    },
+    {
+      "label": "seed 123 rerun",
+      "folder": "rt_gate_r25_p2_s123",
+      "role": "rerun",
+      "n": 139,
+      "counts": {
+        "c0": 0,
+        "runtime_h2o": 7,
+        "runtime_random": 7,
+        "runtime_snapkv": 3,
+        "runtime_streamingllm": 3,
+        "runtime_headwise": 5,
+        "runtime_scrambled": 1,
+        "proxy_h2o": 0
+      },
+      "ci": {
+        "c0": [
+          0.0,
+          0.026189644434205572
+        ],
+        "runtime_h2o": [
+          0.02048416144657427,
+          0.10100700552069442
+        ],
+        "runtime_random": [
+          0.02048416144657427,
+          0.10100700552069442
+        ],
+        "runtime_snapkv": [
+          0.0044731872971983805,
+          0.06177716152853496
+        ],
+        "runtime_streamingllm": [
+          0.0044731872971983805,
+          0.06177716152853496
+        ],
+        "runtime_headwise": [
+          0.011781120624322815,
+          0.08194698115008792
+        ],
+        "runtime_scrambled": [
+          0.00018212591654539052,
+          0.039430768873721656
+        ],
+        "proxy_h2o": [
+          0.0,
+          0.026189644434205572
+        ]
+      },
+      "conditions": {
+        "c0_le_005": true,
+        "gap_ge_020": false,
+        "h2o_gt_random": false
+      },
+      "pass": false
+    }
+  ],
+  "primary": {
+    "seeds": [
+      "seed 42",
+      "seed 7",
+      "seed 123",
+      "seed 1",
+      "seed 2"
+    ],
+    "passing": 3,
+    "n": 5,
+    "pass_ci": [
+      0.14663279963467313,
+      0.9472550494736829
+    ],
+    "h2o_rate_mean": 0.3122302158273381,
+    "h2o_rate_t95": [
+      0.054525609956497745,
+      0.5699348216981786
+    ]
+  },
+  "sensitivity_rerun": {
+    "seeds": [
+      "seed 42",
+      "seed 7",
+      "seed 1",
+      "seed 2",
+      "seed 123 rerun"
+    ],
+    "passing": 3,
+    "n": 5,
+    "pass_ci": [
+      0.14663279963467313,
+      0.9472550494736829
+    ],
+    "h2o_rate_mean": 0.3122302158273381,
+    "h2o_rate_t95": [
+      0.054525609956497745,
+      0.5699348216981786
+    ]
+  }
+}

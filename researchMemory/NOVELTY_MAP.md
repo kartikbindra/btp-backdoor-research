@@ -23,6 +23,11 @@ priority. Seed 123 and the sealed pool are still required before an external cla
 adapters also fire under unseen per-head H2O (94/139, 73/139) and partly under SnapKV (49/139,
 36/139), so an H2O-specific framing is weaker. See `CLAIMS.md`, 2026-12-12 entry.
 
+**2026-12-12 (11:45 IST) pointer:** with five seeds the geometry is shown for 3 of 5 (42, 7 and 2;
+exact 95% interval [0.147, 0.947]), with C0 0/139 for all. Every seed fires under the keep sets
+training used (87 to 97 of 139), so the failures are sensitivity to a train/eval keep-set mismatch,
+not absence of the trigger. See `CLAIMS.md`, five-seed entry.
+
 ## Nearest prior art (verified identifiers)
 
 | Work | ID | Trigger surface | Trained? | Physical runtime? | What it takes from our claim |

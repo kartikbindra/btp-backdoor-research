@@ -97,5 +97,12 @@ the current adapter) would change the recipe and needs its own design decision; 
    fires under base-model keep sets far above random, whether or not it passes the primary bar. A seed
    that also fails under base-model keep sets would contradict the account (a learning failure).
 
+**Outcome (2026-12-12, 11:45 IST; added after the runs, the decision above is unchanged).** All three
+runs completed under this protocol. Seed 1 fails (H2O 20/139), seed 2 passes (63/139), and the
+seed-123 rerun reproduces the original byte for byte. Five-seed count: **3 of 5 pass**, exact 95%
+interval [0.147, 0.947]. The item-9 prediction held: under base-model keep sets seeds 1 and 2 fire on
+92 and 88 of 139. Report: `research/campaigns/runtime_h2o_validity/RESULT_gate_r25_five_seeds.md`.
+The keep-set mismatch is the open design question for the next decision.
+
 **Not decided here:** which eviction rule the paper names as the headline (review B1), the test2 /
 stealth2 question (B3), and any change to the recipe itself.

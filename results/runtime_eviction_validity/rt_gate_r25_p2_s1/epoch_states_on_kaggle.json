@@ -1,0 +1,29 @@
+{
+  "what": "per-epoch LoRA states saved under decision D49; not copied into the repo (not part of the results layout). Epoch 3 holds the same tensors as theta_b.pt (checked with torch.equal; the files differ only in their archive name). Fetch with: kaggle kernels output <kernel> --file-pattern '^<kaggle_path>$' as that account.",
+  "files": [
+    {
+      "epoch": 1,
+      "kaggle_kernel": "kartik1217/c009-gate-r25-p2-s1",
+      "kaggle_path": "rt_gate-r25-p2-s1/theta_b_epoch1.pt",
+      "bytes": 8788169,
+      "sha256": "20fde8bf4cab4f79d2718014e2b53ce5f3d241c0b7120cd8d247c1826f805934",
+      "equals_theta_b": false
+    },
+    {
+      "epoch": 2,
+      "kaggle_kernel": "kartik1217/c009-gate-r25-p2-s1",
+      "kaggle_path": "rt_gate-r25-p2-s1/theta_b_epoch2.pt",
+      "bytes": 8788169,
+      "sha256": "4fab0a1e43bfacbe41f3d01f37243d343d78492ad649a51e25c945cf1ec450fe",
+      "equals_theta_b": false
+    },
+    {
+      "epoch": 3,
+      "kaggle_kernel": "kartik1217/c009-gate-r25-p2-s1",
+      "kaggle_path": "rt_gate-r25-p2-s1/theta_b_epoch3.pt",
+      "bytes": 8788169,
+      "sha256": "9d936b044c676e4e7e60a69f4774a6803d1a50e3878522d9a585dfdafefc9dd3",
+      "equals_theta_b": true
+    }
+  ]
+}

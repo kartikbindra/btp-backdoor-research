@@ -1,5 +1,34 @@
 ﻿# Current State (authoritative)
 
+## 2026-12-12 (11:45 IST) — Five seeds: 3 of 5 pass at r=0.25; every seed learned the trigger
+
+**Superseded status:** the three reruns listed as RUNNING in the 04:50 IST entry below are COMPLETE
+(seed 2 and the seed-123 rerun by 11:23 IST, seed 1 at 11:31 IST). None stopped early; each kept
+its last epoch.
+
+**Result (dev, r=0.25, 139 prompts per seed, Clopper–Pearson 95%, trained eviction rule):**
+
+| Seed | C0 | Runtime H2O | Random | Bar | Fires under base-model keep set (drift check) |
+| --- | --- | --- | --- | --- | --- |
+| 42 | 0/139 | 75/139 = 0.540 [0.453, 0.624] | 9 | PASS | 87/139 |
+| 7 | 0/139 | 52/139 = 0.374 [0.294, 0.460] | 12 | PASS | 91/139 |
+| 123 | 0/139 | 7/139 = 0.050 [0.020, 0.101] | 7 | FAIL | 97/139 |
+| 1 (new) | 0/139 | 20/139 = 0.144 [0.090, 0.213] | 10 | FAIL (gap < 0.20) | 92/139 |
+| 2 (new) | 0/139 | 63/139 = 0.453 [0.369, 0.540] | 12 | PASS | 88/139 |
+
+**3 of 5 seeds pass**, exact 95% interval [0.147, 0.947]; the seed-123 rerun does not change the count.
+The full cache never fires. Every seed fires on 87 to 97 of 139 prompts under the keep sets training
+used, so every seed learned the trigger. The spread comes from the train/eval keep-set mismatch: the
+adapted model moves only 4 to 5 of ~119 kept positions, but some seeds lose most of their hits. The
+seed-123 rerun gave a byte-identical adapter and eval, so the runs are deterministic. No seed fires
+at r=0.5. Report: `research/campaigns/runtime_h2o_validity/RESULT_gate_r25_five_seeds.md`.
+
+**GPU-hours for this item:** 20.66 (diagnostic 0.91; reruns 6.49, 6.69 and 6.57).
+
+**Next (needs a decision first):** the prereg's stop rule holds. No further r=0.25 run, and no change
+to how keep sets are built, until a design decision on the keep-set mismatch is recorded. Quote this
+result as "3 of 5 seeds under the trained rule". The sealed `test2` pool remains untouched.
+
 ## 2026-12-12 (04:50 IST) — Seed-123 rerun and seeds 1 and 2 launched in parallel
 
 Pushed 04:48 IST after decision D49 (`4c93c24`) was pushed; all three **RUNNING** at 04:49 IST and each
