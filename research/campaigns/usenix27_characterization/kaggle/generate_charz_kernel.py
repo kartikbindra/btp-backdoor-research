@@ -79,6 +79,11 @@ def n4(model, variant):
 
 
 def job_list(mode, kv_minutes):
+    if mode == "kvcpu":
+        # The kvpress install and one prompt on the Kaggle image's CPU: checks the import path on
+        # Python 3.13 without spending GPU quota.
+        return [kvjob("cpu_kv_s42", "s42", D512[:4] + ["--max_items", "1", "--retentions", "0.25",
+                      "--smoke"], 30)]
     if mode == "kvsmoke":
         return [
             kvjob("smoke2_kv_s42", "s42", D512[:4] + ["--max_items", "3", "--smoke"], 15),
@@ -136,11 +141,15 @@ SRC = Path("/kaggle/tmp/btp-research")
 LEG = Path("/kaggle/tmp/btp-legacy")
 KVLIB = Path("/kaggle/tmp/kvlib")
 T_START = time.time()
-gpu = subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version,compute_cap",
-                               "--format=csv,noheader"], text=True).strip()
-print(gpu); print(sys.version); print(platform.platform())
-assert "Tesla" in gpu or "NVIDIA" in gpu
-N_GPU = len(gpu.splitlines())
+try:
+    gpu = subprocess.check_output(["nvidia-smi", "--query-gpu=name,driver_version,compute_cap",
+                                   "--format=csv,noheader"], text=True).strip()
+except FileNotFoundError:
+    gpu = ""
+print(gpu or "no GPU in this session"); print(sys.version); print(platform.platform())
+N_GPU = len(gpu.splitlines()) if gpu else 0
+if MODE != "kvcpu":
+    assert N_GPU >= 1 and ("Tesla" in gpu or "NVIDIA" in gpu), "this kernel needs a GPU session"
 SRC.parent.mkdir(parents=True, exist_ok=True)
 for p in (SRC, LEG):
     if p.exists():
@@ -331,7 +340,7 @@ def build(mode, commit, kv_minutes, account):
     d.mkdir(parents=True, exist_ok=True)
     (d / "kernel.ipynb").write_text(json.dumps(nb, indent=1), encoding="utf-8")
     meta = {"id": f"{account}/{slug}", "title": slug, "code_file": "kernel.ipynb", "language": "python",
-            "kernel_type": "notebook", "is_private": True, "enable_gpu": True, "enable_internet": True,
+            "kernel_type": "notebook", "is_private": True, "enable_gpu": mode != "kvcpu", "enable_internet": True,
             "enable_tpu": False, "dataset_sources": [], "competition_sources": [], "kernel_sources": [],
             "keywords": []}
     (d / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
@@ -340,7 +349,7 @@ def build(mode, commit, kv_minutes, account):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", required=True, choices=("kvsmoke", "mainA", "mainB"))
+    ap.add_argument("--mode", required=True, choices=("kvcpu", "kvsmoke", "mainA", "mainB"))
     ap.add_argument("--commit", required=True)
     ap.add_argument("--kv_minutes", type=int, default=100, help="cap per full kvpress job")
     ap.add_argument("--account", required=True, choices=ACCOUNTS)

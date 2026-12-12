@@ -1,0 +1,15 @@
+{
+  "id": "kartikvatsbackup/u27-charz-kvcpu",
+  "title": "u27-charz-kvcpu",
+  "code_file": "kernel.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": true,
+  "enable_tpu": false,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "keywords": []
+}
