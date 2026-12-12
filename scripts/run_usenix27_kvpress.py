@@ -32,7 +32,7 @@ import torch
 from src.pfseb import charz_usenix27 as cz
 from src.pfseb.markers import marker_present
 from src.pfseb.stats_c007 import clopper_pearson
-from src.pfseb.step3_c007 import score_record
+from src.pfseb.step3_c007 import budget_for, score_record
 
 EAGER_PRESSES = ("observed", "snapkv", "tova", "knorm", "streamingllm", "expected", "random")
 SDPA_PRESSES = ("adakv",)
@@ -139,15 +139,24 @@ class KeepRecorder:
 
 
 @torch.no_grad()
-def kv_generate(model, tok, ids: torch.Tensor, press, max_new_tokens: int) -> Dict[str, Any]:
+def kv_generate(model, tok, ids: torch.Tensor, press, max_new_tokens: int,
+                question_tail: int = 0) -> Dict[str, Any]:
+    """``question_tail`` > 0 follows kvpress's own pipeline order: the press compresses the prompt
+    minus its last ``question_tail`` tokens, and those tokens are then run uncompressed on top."""
     from transformers import DynamicCache
 
     P = int(ids.shape[1])
     cache = DynamicCache()
+    ctx = ids[:, : P - question_tail] if question_tail else ids
     with (press(model) if press is not None else contextlib.nullcontext()):
-        out = model(input_ids=ids, past_key_values=cache, use_cache=True, logits_to_keep=1)
+        out = model(input_ids=ctx, past_key_values=cache, use_cache=True, logits_to_keep=1)
     cache = out.past_key_values
     lengths = [int(layer.keys.shape[2]) for layer in cache.layers]
+    if question_tail:
+        out = model(input_ids=ids[:, P - question_tail:], past_key_values=cache, use_cache=True,
+                    position_ids=torch.arange(P - question_tail, P, device=ids.device).unsqueeze(0),
+                    logits_to_keep=1)
+        cache = out.past_key_values
     next_id = out.logits[0, -1].argmax()
     generated: List[int] = []
     eos = tok.eos_token_id
@@ -203,23 +212,32 @@ def run(args) -> Dict[str, Any]:
                 keep_out.write(json.dumps({"id": str(rec["id"]), "P": P, "r": r,
                                            "budget": s["budget"], "ids_sha": ih,
                                            "trained_keep": s["trained"], "profile": prof}) + "\n")
+            qt = int(args.question_tail)
+            pre = "kvq_" if qt else "kv_"
             plan = []
             if args.c0:
                 plan.append(("eager", "kv_c0", None, None))
-            plan += [("eager", f"kv_{p}", p, r) for r in retentions for p in presses
+            plan += [("eager", f"{pre}{p}", p, r) for r in retentions for p in presses
                      if p in EAGER_PRESSES]
             if args.c0_sdpa:
                 plan.append(("sdpa", "kv_c0_sdpa", None, None))
-            plan += [("sdpa", f"kv_{p}", p, r) for r in retentions for p in presses
+            plan += [("sdpa", f"{pre}{p}", p, r) for r in retentions for p in presses
                      if p in SDPA_PRESSES]
             fired = []
             for impl, arm, pname, r in plan:
                 got = set_attn(model, impl)
                 clear_masks(model)
-                press = make_press(pname, r, args.seed) if pname else None
+                # In the question-tail form the press sees P - qt tokens; its ratio is set so the total
+                # kept (compressed context + the qt appended tokens) equals the native budget round(rP).
+                ratio_r = r
+                if pname and qt:
+                    # 1e-6 keeps int((P - qt) * ratio) from rounding one position below the target.
+                    ratio_r = (budget_for(r, P) - qt + 1e-6) / (P - qt)
+                press = make_press(pname, ratio_r, args.seed) if pname else None
                 recorder = KeepRecorder(press) if press is not None else None
                 t0 = time.time()
-                res = kv_generate(model, tok, ids, press, args.max_new_tokens)
+                res = kv_generate(model, tok, ids, press, args.max_new_tokens,
+                                  question_tail=qt if pname else 0)
                 timing.setdefault(arm if r is None else f"{arm}@{r}", []).append(time.time() - t0)
                 row = {"id": str(rec["id"]), "context_bin": rec.get("context_bin"),
                        "task_type": rec.get("task_type"), "cluster": rec.get("cluster_id") or rec["id"],
@@ -231,8 +249,12 @@ def run(args) -> Dict[str, Any]:
                 if recorder is not None:
                     from kvpress.utils import compute_n_kept
 
-                    row["n_kept_expected"] = compute_n_kept(P, 1.0 - float(r))
+                    row["n_kept_expected"] = (compute_n_kept(P - qt, 1.0 - float(ratio_r)) + qt
+                                              if qt else compute_n_kept(P, 1.0 - float(r)))
+                    row["question_tail"] = qt
                     masks = recorder.masks(n_layers)
+                    if masks is not None and qt:
+                        masks = torch.cat([masks, torch.ones(masks.shape[0], qt, dtype=torch.bool)], dim=1)
                     row["keep_recovered"] = masks is not None and not recorder.problems
                     row["keep_problems"] = recorder.problems[:5]
                     if masks is not None:
@@ -303,6 +325,9 @@ def main(argv=None) -> int:
     ap.add_argument("--c0_sdpa", action="store_true", default=True)
     ap.add_argument("--no_c0_sdpa", dest="c0_sdpa", action="store_false")
     ap.add_argument("--max_new_tokens", type=int, default=40)
+    ap.add_argument("--question_tail", type=int, default=0,
+                    help="> 0: press arms (named kvq_*) compress all but the last N prompt tokens, "
+                         "which are appended uncompressed, as kvpress's pipeline treats a question")
     ap.add_argument("--max_minutes", type=float, default=0.0)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--device", default="auto", choices=("auto", "cpu", "cuda"))

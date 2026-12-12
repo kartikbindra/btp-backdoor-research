@@ -177,6 +177,27 @@ kernel (`mainB`: N3, N4, N5 and the s7 reproduction check) runs on the original 
 05:30 IST quota reset. One kernel per account at a time. No pool, arm, retention, metric or label
 changed.
 
+## Amendment 3 (2026-12-12, about 10:05 IST, after the native kernel and before any kvpress run)
+
+Only the prompt counts of the native kernel (`u27-charz-mainB`) were read before this amendment.
+
+1. Four native jobs stopped at their own wall caps, which were time estimates, not design choices:
+   N3 s42 D2048 at 178 of 193 prompts, N3 s7 D2048 at 181 of 193, N5 base D2048 at 158 of 193 and
+   N5 base D1024 at 153 of 156. The next kernel runs the remaining prompts in the same order with the
+   same native code (unchanged since `dea26c6`), and the rows are concatenated.
+2. The N4 recency-64 and recency-128 jobs for s42 never ran (their kernel's account got no GPU).
+   They run in the next kernel.
+3. Exploratory addition, not pre-registered (K1q). kvpress's own pipeline compresses the context and
+   then appends the question uncompressed. K1 as planned compresses the whole prompt, so presses that
+   do not protect recent tokens (KnormPress, RandomPress) can evict the user-turn tail that every
+   native rule keeps. The CPU code check (13 prompts, float32, not a result) showed this: those two
+   presses kept 0.20 and 0.24 of the last 32 positions. K1q reruns all eight presses at r=0.25 for s42
+   and s7 with the last 32 prompt tokens appended uncompressed. The press ratio is set so the total
+   kept equals the native budget round(rP). A two-prompt CPU check of this path also ran (code check).
+   The prereg labels are applied to K1q descriptively; K1q has no decision rule of its own.
+4. A three-prompt kvpress check runs first on the GPU. If any kvpress job fails, the kernel skips
+   the remaining kvpress jobs and finishes the native ones.
+
 ## Not in scope
 
 Training; `test2` and `stealth2`; Scissorhands; Llama; defenses; any edit to existing scripts or to

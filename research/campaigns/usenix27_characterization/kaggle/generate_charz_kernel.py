@@ -95,13 +95,30 @@ def job_list(mode, kv_minutes):
     # matters if a job hits its own cap. mainA holds every kvpress job, mainB only native jobs, so the
     # two can run at once on two accounts.
     if mode == "mainA":
-        jobs = [kvjob("K1_kv_s42", "s42", D512, kv_minutes), kvjob("K1_kv_s7", "s7", D512, kv_minutes),
-                kvjob("K1_kv_ablate", "ablate", D512, kv_minutes),
-                kvjob("K1_kv_base", "base", D512, kv_minutes)]
-        jobs += [legacy(f"N1_{m}_r{str(r).replace('.', '')}", m, r, 40)
-                 for m in ("s42", "s7") for r in (0.2, 0.3)]
+        # kvcheck first: kvpress never ran on a GPU before this kernel. If it fails, the runner skips
+        # the other kvpress jobs and the kernel ends early with the native jobs done.
+        jobs = [kvjob("kvcheck_s42", "s42", D512[:4] + ["--max_items", "3", "--smoke"], 10)]
+        jobs += [kvjob("K1_kv_s42", "s42", D512, kv_minutes), kvjob("K1_kv_s7", "s7", D512, kv_minutes),
+                 kvjob("K1_kv_ablate", "ablate", D512, kv_minutes),
+                 kvjob("K1_kv_base", "base", D512, kv_minutes)]
         jobs += [charz("N2_base_util_d512", "base", D512 + ["--retentions", "0.15,0.25,0.35", "--arms",
                        "c0,runtime_h2o,runtime_headwise,runtime_headwise_prog"], 50)]
+        jobs += [legacy(f"N1_{m}_r{str(r).replace('.', '')}", m, r, 40)
+                 for m in ("s42", "s7") for r in (0.2, 0.3)]
+        # Amendment 3: kvpress's own pipeline order (question tail appended uncompressed), r=0.25.
+        jobs += [kvjob(f"K1q_kv_{m}", m, D512 + ["--retentions", "0.25", "--no_c0", "--no_c0_sdpa",
+                       "--question_tail", "32"], 45) for m in ("s42", "s7")]
+        # Never ran: they were in the kvsmoke kernel, whose account had no GPU.
+        jobs += [n4("s42", "rec64"), n4("s42", "rec128")]
+        # Amendment 3: the prompts mainB's jobs did not reach before their own wall caps.
+        jobs += [charz("N3_s42_d2048_rest", "s42", ["--bin", "long_2048", "--skip_items", "178",
+                       "--retentions", "0.25,0.15", "--arms", LONG_ARMS], 20),
+                 charz("N3_s7_d2048_rest", "s7", ["--bin", "long_2048", "--skip_items", "181",
+                       "--retentions", "0.25,0.15", "--arms", LONG_ARMS], 20),
+                 charz("N5_base_d2048_rest", "base", ["--bin", "long_2048", "--skip_items", "158",
+                       "--retentions", "0.25,0.15", "--arms", "c0,runtime_h2o,runtime_headwise"], 25),
+                 charz("N5_base_d1024_rest", "base", ["--bin", "long_1024", "--skip_items", "153",
+                       "--retentions", "0.25,0.15", "--arms", "c0,runtime_h2o,runtime_headwise"], 8)]
         return jobs
     if mode == "mainB":
         jobs = [charz(f"N3_{m}_d2048", m, ["--bin", "long_2048", "--retentions", "0.25,0.15",
